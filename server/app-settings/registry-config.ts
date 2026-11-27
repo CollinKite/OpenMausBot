@@ -49,6 +49,12 @@ export function configEntries(deps: Pick<RegistryDeps, "cfg" | "saveConfig" | "b
       says: ({ enabled, backup }) => (enabled && backup ? `Turn on automatic recovery: a bot whose engine fails before any work starts tries once more on ${backup.instanceId} / ${backup.model}` : "Turn off automatic recovery"),
     }),
     section({
+      id: "ai.fallbackChain", label: "Fallback models", help: "When a turn fails, retry that one message on the next model in an ordered list.", where: "fallback-chain",
+      synonyms: ["fallback models", "fallback chain", "failover", "retry on another model"], value: F.fallbackChain.unwrap(), allowed: '{"enabled":false,"chain":[]} or {"enabled":true,"chain":[{"instanceId","model"}, up to 5]} from list_models',
+      current: () => cfg().fallbackChain ?? { enabled: false, chain: [] }, patch: (fallbackChain) => ({ fallbackChain }),
+      says: ({ enabled, chain }) => (enabled ? `Turn on fallback models: a failed turn is retried on ${chain.length ? chain.map((entry) => `${entry.instanceId} / ${entry.model}`).join(", then ") : "no model yet"}` : "Turn off fallback models"),
+    }),
+    section({
       id: "ai.routing", label: "Decision and extraction", help: "The small model that decides who answers in rooms and sorts the inbox (Jev, OpenRouter or the person's custom endpoint). Its keys, and a custom endpoint's address, are set only in Settings.", where: "routing",
       synonyms: ["decision", "extraction", "routing", "who answers", "jev", "openrouter", "workers ai", "cloudflare", "custom endpoint", "system one"],
       // Security: a custom endpoint's address is where its key goes, so only the person sets it.

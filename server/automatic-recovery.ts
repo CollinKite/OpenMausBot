@@ -6,10 +6,11 @@ type Engine = { driverKind: string; capabilities: ProviderAdapter["capabilities"
 type Backup = ModelSelection;
 
 /** The backups a bot's turn tries, in order, when its AI provably never started it: the bot's own list, which needs no
- * switch, or else the installation's one backup while Automatic recovery is on. */
-export function startupBackups(bot: { fallback?: Backup[] }, recovery?: { enabled: boolean; backup?: Backup }): Backup[] {
-  if (bot.fallback?.length) return bot.fallback;
-  return recovery?.enabled && recovery.backup ? [recovery.backup] : [];
+ * switch, or else the installation's one backup while Automatic recovery is on, then the person's Fallback models chain (`chain`,
+ * empty unless that is on) which answers the one message without moving the thread for good. */
+export function startupBackups(bot: { fallback?: Backup[] }, recovery?: { enabled: boolean; backup?: Backup }, chain: readonly Backup[] = []): Backup[] {
+  const own = bot.fallback?.length ? bot.fallback : recovery?.enabled && recovery.backup ? [recovery.backup] : [];
+  return chain.length ? [...own, ...chain] : own;
 }
 
 /** Every backup a limited bot may be moved to: its own list, then the installation's one backup, which counts only

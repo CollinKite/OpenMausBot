@@ -19,6 +19,7 @@ import { DecisionModelSettings } from "../../DecisionModelSettings";
 import { DisplayNameSetting } from "../../DisplayNameSetting";
 import { DefaultBotSidebarRow } from "../../DefaultBotControls";
 import { EnginesSettings } from "../../EnginesSettings";
+import { FallbackChainSettings } from "../../FallbackChainSettings";
 import { ImageGenerationSettings } from "../../ImageGenerationSettings";
 import { LocalComputerSection } from "../../LocalComputerSection";
 import { McpCallTimeoutSettings } from "../../McpCallTimeoutSettings";
@@ -145,6 +146,7 @@ export function AiPage() {
         </SettingsGroup>
       )}
       <AdvancedSection anchor="backup-model"><SettingsGroup label={t("settings.ai.backupModel")} block="backup-model"><AutomaticRecoverySettings /></SettingsGroup></AdvancedSection>
+      <AdvancedSection anchor="fallback-chain"><SettingsGroup label={t("settings.fallback.title")} block="fallback-chain"><FallbackChainSettings /></SettingsGroup></AdvancedSection>
       <AdvancedSection anchor="routing"><DecisionModelSettings /></AdvancedSection>
       <AdvancedSection anchor="images"><ImageGenerationSettings /></AdvancedSection>
     </AdminOnly>
