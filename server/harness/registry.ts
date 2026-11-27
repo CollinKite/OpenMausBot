@@ -135,7 +135,14 @@ type SharedRead = { generation: number; settledAt?: number; read: Promise<Provid
 /** Engines that rebuild their model list from the manifest without starting a CLI, so a downloaded change applies at once. */
 const MANIFEST_REBUILT_DRIVERS = new Set(["claudeAgent", "grokAgent", "kimiAgent"]);
 
+/** Engines whose model list the provider adds to without an app release: read again on a timer and when the picker opens. */
+const LIVE_DISCOVERY_DRIVERS = new Set(["codex", "antigravityAgent"]);
+export const MODEL_REREAD_MS = 60 * 60_000;
+export const MODEL_PICKER_STALE_MS = 15 * 60_000;
+
 export class ProviderRegistry {
+  private modelsReadAt = new Map<InstanceId, number>();
+  private rediscoveryTimer: ReturnType<typeof setInterval> | undefined;
   private byId = new Map<InstanceId, RegistryEntry>();
   private cliByInstance = new Map<InstanceId, string>();
   private lastSnapshots = new Map<InstanceId, ProviderSnapshot>();
@@ -203,6 +210,24 @@ export class ProviderRegistry {
       }
     });
     startModelManifestRefresh();
+    if (!this.rediscoveryTimer) {
+      this.rediscoveryTimer = setInterval(() => this.refreshStaleModels(MODEL_PICKER_STALE_MS), MODEL_REREAD_MS);
+      this.rediscoveryTimer.unref();
+    }
+  }
+
+  /** Reads again, in the background, each live-discovery engine's list older than maxAgeMs. A failed read keeps the list. */
+  refreshStaleModels(maxAgeMs: number = MODEL_PICKER_STALE_MS, now: number = Date.now()): void {
+    for (const instance of this.instances()) {
+      if (!LIVE_DISCOVERY_DRIVERS.has(instance.driverKind)) continue;
+      const read = this.modelsReadAt.get(instance.instanceId);
+      if (read !== undefined && now - read < maxAgeMs) continue;
+      this.modelsReadAt.set(instance.instanceId, now);
+      void (async () => {
+        try { await (instance.refreshModelsKeepingList ?? instance.refreshModels)?.(); } catch {}
+        this.forgetSnapshots();
+      })();
+    }
   }
 
   async load(configs: InstanceConfigMap, decorate?: (instance: ProviderInstance) => ProviderInstance) {
@@ -463,6 +488,7 @@ export class ProviderRegistry {
   async refreshModels(instanceId: InstanceId): Promise<boolean> {
     const instance = this.get(instanceId);
     if (!instance) return false;
+    this.modelsReadAt.set(instanceId, Date.now());
     try {
       await instance.refreshModels?.();
     } finally {

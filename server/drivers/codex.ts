@@ -257,7 +257,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
         if (!kept) models = { default: "", options: [] };
         try {
           if (!planSigningOut && !disposed) {
-            const catalog = await planAuth.models();
+            const catalog = await planAuth.models(modelsCliVersion ?? undefined); // the version a status check last read; none before the first
             if (generation === planGeneration && !planSigningOut && !disposed && (!kept || catalog.options.length)) models = catalog;
           }
         } catch (error) {
@@ -1486,6 +1486,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
     },
     quickModelsUsable: smallModelsUsable,
     refreshModels,
+    refreshModelsKeepingList: () => refreshModels(models.options.length > 0),
     ...(startupModelRefresh ? { startupModelRefresh } : {}),
     generateMemoryText,
     ...(plan ? { authenticationMethod: "browser-pkce" as const } : {}),
