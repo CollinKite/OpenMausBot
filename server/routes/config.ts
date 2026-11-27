@@ -200,6 +200,18 @@ export function createConfigRoutes(deps: ConfigRouteDeps): RouteHandler {
         if (refusal) return json(res, 403, { error: refusal, code: "managed_policy" });
         patch.automaticRecovery.backup = checked.selection;
       }
+      if (patch.fallbackChain?.chain.length) {
+        const entries: ModelSelection[] = [];
+        for (const entry of patch.fallbackChain.chain) {
+          const checked = checkedModelSelection(entry, undefined, true);
+          if (!checked.ok) return json(res, checked.status, refusalBody(checked));
+          const target = registry.get(checked.selection.instanceId)!;
+          const refusal = policyModelRefusal(target);
+          if (refusal) return json(res, 403, { error: refusal, code: "managed_policy" });
+          entries.push(checked.selection);
+        }
+        patch.fallbackChain.chain = entries;
+      }
       if (!Object.keys(patch).length) return json(res, 400, { error: "nothing to save" });
       if (patch.decider) {
         const planned = deciderSavePatch(patch.decider, cfg.decider, { included: deciderIncludedHere(), shared: deciderBorrowedKey(cfg) });
