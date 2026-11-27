@@ -3,6 +3,7 @@
 // last used, and whether its owner stopped lending. Never a folder path, a credential or anything a job carried.
 import { existsSync, readFileSync } from "node:fs";
 import { z } from "zod";
+import { LOCAL_ONLY } from "../shared/local-only.ts";
 
 import { writeFileAtomic } from "./atomic.ts";
 
@@ -155,6 +156,6 @@ export function awayNotice(known: LentComputer[], online: ReadonlySet<string>, a
   const ask = askTool ? ` If the request needs it, call ${askTool}: it asks them with a one-tap Turn on, and you carry on once it's on. Don't explain the fix in chat.` : null;
   const say = latest.stoppedAt === null
     ? `Their ${device} ${latest.name} is shared with the Cloud but offline (last online ${dateText(latest.lastSeenAt)}): OpenMausBot on it is closed, or the ${device} is asleep or off.${ask ?? ` Ask them to open OpenMausBot on that ${device}; it reconnects by itself.`}`
-    : `Their ${device} ${latest.name} no longer shares itself with the Cloud: OpenMausBot on it is paused, or signed out of MausBot Cloud.${ask ?? ` Ask them to choose Resume from OpenMausBot's icon in the ${device === "Mac" ? "menu bar" : "taskbar"} on that ${device}, or sign in there again.`}`;
+    : `Their ${device} ${latest.name} no longer shares itself with the Cloud: OpenMausBot on it is paused${LOCAL_ONLY ? "." : ", or signed out of MausBot Cloud."}${ask ?? ` Ask them to choose Resume from OpenMausBot's icon in the ${device === "Mac" ? "menu bar" : "taskbar"} on that ${device}${LOCAL_ONLY ? "" : ", or sign in there again"}.`}`;
   return { offline, say };
 }
