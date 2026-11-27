@@ -392,12 +392,13 @@ export class ChatGptPlanAuthController {
       return tokens.access;
     });
   }
-  async models(): Promise<ModelCatalog> {
+  /** clientVersion is the Codex CLI's, as the CLI itself sends it: ChatGPT lists only the models that version can run. */
+  async models(clientVersion?: string): Promise<ModelCatalog> {
     const record = this.read();
     if (!record?.tokens?.scopes.includes(DIRECT_SCOPE)) return { default: "", options: [] };
     const refused = this.refusedFor(record.subject);
     const token = await this.accessToken();
-    const { response, body } = await this.request(`${this.resource}/models`, { headers: { Authorization: `Bearer ${token}` } });
+    const { response, body } = await this.request(`${this.resource}/models${clientVersion && /^\d+\.\d+\.\d+(?:[-+][\w.]+)?$/.test(clientVersion) ? `?client_version=${encodeURIComponent(clientVersion)}` : ""}`, { headers: { Authorization: `Bearer ${token}` } });
     if (!response.ok) throw new Error(response.status === 401 || response.status === 403
       ? "ChatGPT did not authorize model access. Check this account's plan permissions in ChatGPT Settings."
       : "ChatGPT models are unavailable right now. Try refreshing later.");
