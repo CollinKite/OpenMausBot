@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 
+import { LOCAL_ONLY } from "../../shared/local-only";
 import { api } from "@/state/api";
 import { chiefScope, type OwnedBot } from "../../shared/bot-owner";
 import { defaultBotPerson, viewersDefaultBot, type DefaultBotFields } from "../../shared/default-bot";
@@ -99,7 +100,7 @@ export function setupSteps(input: { aiReady: boolean; ownBots: number; onCloud: 
   return [
     ...(input.aiReady ? [] : ["ai" as const]),
     ...(fresh ? ["bots" as const, "apps" as const, "phone" as const] : []),
-    ...(fresh && !input.onCloud && !input.remote ? ["cloud" as const] : []),
+    ...(!LOCAL_ONLY && fresh && !input.onCloud && !input.remote ? ["cloud" as const] : []),
   ];
 }
 
@@ -131,7 +132,7 @@ export function introChips(input: IntroFacts): IntroChip[] {
     ...(fresh && !input.appsConnected ? ["apps" as const] : []),
     ...(fresh && input.importFound ? ["import" as const] : []),
     ...(fresh && !input.phonePaired ? ["phone" as const] : []),
-    ...(fresh && !input.onCloud && !input.remote ? ["cloud" as const] : []),
+    ...(!LOCAL_ONLY && fresh && !input.onCloud && !input.remote ? ["cloud" as const] : []),
   ];
 }
 

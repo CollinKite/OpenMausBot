@@ -14,6 +14,7 @@ import {
   type AnnouncementPlan, type AnnouncementPlatform, type AnnouncementSurface,
 } from "../../shared/announcements";
 import { parseRelease, type ReleaseEntry } from "../../shared/release-notes";
+import { LOCAL_ONLY } from "../../shared/local-only";
 
 /** Sponsor cards (the announcements' and the app's own) for a Team Cloud's members who are not its owner or an admin. Off:
  * a sponsor's card is for whoever chooses the team's providers. The owner's call; flip this to show them to every member. */
@@ -82,8 +83,9 @@ const snapshot = () => cards;
  * again once the last answer is an hour old, so a page in use follows the file without a timer of its own. */
 export function useAnnouncementCards(enabled: boolean, now: () => number = Date.now): AnnouncementCard[] {
   const current = useSyncExternalStore(subscribe, snapshot, snapshot);
-  useEffect(() => { if (enabled) ask(now()); });
-  return enabled ? current : [];
+  const on = enabled && !LOCAL_ONLY; // Local-only: no remote promo or announcement cards, and none are fetched for them.
+  useEffect(() => { if (on) ask(now()); });
+  return on ? current : [];
 }
 
 const releasesSnapshot = () => releases;
