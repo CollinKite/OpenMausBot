@@ -78,7 +78,7 @@ let bridges: { cloud: Record<string, ReturnType<typeof vi.fn>>; plan: Record<str
 let accountListeners: Set<(next: CloudAccountState) => void>;
 let now: number;
 
-const PRELOAD = readFileSync(join(process.cwd(), "electron", "preload.cjs"), "utf8").replace(/\r\n/g, "\n");
+const PRELOAD = readFileSync(join(process.cwd(), "electron", "preload.cjs"), "utf8").replace(/\r\n/g, "\n").replace("const LOCAL_ONLY = true;", "const LOCAL_ONLY = false;"); // upstream behavior under test
 const LOCAL_ORIGIN = "http://127.0.0.1:8799", MY_CLOUD = "https://omb-u-1.fly.dev", VPS = "https://bots.example.test";
 type Page = "local" | "cloud" | "server";
 type Handler = (event: { page: Page; returnValue?: unknown }, ...args: unknown[]) => unknown;
