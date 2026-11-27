@@ -1,4 +1,5 @@
 import { SettingsFoldRow, SettingsRows } from "../SettingsPrimitives";
+import { LOCAL_ONLY } from "../../../shared/local-only";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ChevronRight, Search } from "lucide-react";
 import { type ConfigStatus } from "@/state/store";
@@ -32,7 +33,7 @@ const PANELS: Partial<Record<KeyId, (visible: boolean) => ReactNode>> = {
 const EXTRAS: Partial<Record<KeyId, () => ReactNode>> = {
   anthropic: () => <AnthropicEveryClaudeBot />,
   openaiCompat: () => <><OpenAiCompatUrl /><BuiltInReplyWait /><OtherOpenAiCompatServers /></>,
-  box: () => <BoatOfferPanel />,
+  box: () => (LOCAL_ONLY ? null : <BoatOfferPanel />),
   liveKey: () => <LiveProviderSettings />,
 };
 

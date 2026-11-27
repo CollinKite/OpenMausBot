@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { LOCAL_ONLY } from "../../../../shared/local-only";
 import { X } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { productName } from "@/lib/brand";
@@ -100,7 +101,7 @@ export function OverviewPage() {
     <SettingsGroup label={t("settings.overview.sidebar")} block="sidebar">
       <SettingsRows><PlaceLookRows /><DefaultBotSidebarRow simple /></SettingsRows>
     </SettingsGroup>
-    {ctx.desktop && ctx.cloud && team && team.cloudPage && <div data-settings-block="people-and-plan"><TeamPeopleCard team={team} admin={ctx.admin} owner={teamOwner} /></div>}
+    {!LOCAL_ONLY && ctx.desktop && ctx.cloud && team && team.cloudPage && <div data-settings-block="people-and-plan"><TeamPeopleCard team={team} admin={ctx.admin} owner={teamOwner} /></div>}
     {/* Address: a self-hosted server's own web address, Advanced only. A Cloud's address is MausBot's to manage, so it
         has none here (no administrator or proxy steps for a person who has no server to set up). */}
     {place.kind === "server" && !ctx.client && <AdvancedSection anchor="address"><CustomDomainSettings /></AdvancedSection>}
@@ -204,6 +205,6 @@ export function DesktopsPage() {
 
 export function MoveSection() {
   const { ctx } = useSettingsShell();
-  if (!ctx.here || !window.ogb?.cloudSendPage) return null;
+  if (LOCAL_ONLY || !ctx.here || !window.ogb?.cloudSendPage) return null;
   return <CloudKeepHere bridge={window.ogb.cloudSendPage} />;
 }

@@ -1,3 +1,4 @@
+vi.mock("../../../shared/local-only", () => ({ LOCAL_ONLY: false })); // upstream behaviour; the local-only gate is covered in settings-local-only.test.ts
 import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

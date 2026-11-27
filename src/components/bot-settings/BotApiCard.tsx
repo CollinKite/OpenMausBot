@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { LOCAL_ONLY } from "../../../shared/local-only";
 import { Copy } from "lucide-react";
 
 import { cn } from "@/lib/cn";
@@ -92,7 +93,7 @@ function BotApiStarter({ className }: { className?: string }) {
 /** The Bot API, the same in the bot panel and in Bot settings: a switch, the key once, the command to paste. */
 export function BotApiCard(props: { bot: Bot; webhooksLink?: boolean; className?: string }) {
   const state = useStoreSelector((s) => ({ config: s.config }), sameFields);
-  return state.config?.cloudStarter === true ? <BotApiStarter className={props.className} /> : <BotApiSection {...props} />;
+  return !LOCAL_ONLY && state.config?.cloudStarter === true ? <BotApiStarter className={props.className} /> : <BotApiSection {...props} />;
 }
 
 function BotApiSection({ bot, webhooksLink = false, className }: { bot: Bot; webhooksLink?: boolean; className?: string }) {

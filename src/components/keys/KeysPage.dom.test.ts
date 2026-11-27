@@ -1,3 +1,4 @@
+vi.mock("../../../shared/local-only", () => ({ LOCAL_ONLY: false })); // upstream behaviour for the cloud Starter and Boat offer
 // @vitest-environment happy-dom
 import { createElement, Fragment } from "react";
 import { flushSync } from "react-dom";

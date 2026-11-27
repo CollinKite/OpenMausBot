@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { LOCAL_ONLY } from "../../../shared/local-only";
 import { appVersion } from "@/lib/app-links";
 import { pageIsThisComputer } from "@/lib/companion-bridge";
 import { savedStepsHere, skillsLibraryEnabled } from "@/lib/feature-flags";
@@ -26,7 +27,7 @@ export function useSettingsContext(): SettingsContext {
   const here = pageIsThisComputer();
   const home = here || Boolean(ogb?.home);
   const placesShown = known > 1 || (!ogb?.environments && railShown(places));
-  const plan = desktop ? Boolean(ogb?.cloudAccount || (ogb?.cloudPlan && cloud)) : cloud && !team && admin;
+  const plan = LOCAL_ONLY ? false : desktop ? Boolean(ogb?.cloudAccount || (ogb?.cloudPlan && cloud)) : cloud && !team && admin;
   const organization = Boolean(ogb?.organization) && !client;
   const environments = Boolean(ogb?.environments);
   const installations = workspacesAvailable(config);

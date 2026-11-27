@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it } from "vitest";
+vi.mock("../../../shared/local-only", () => ({ LOCAL_ONLY: false })); // upstream behaviour; the local-only gate is covered in settings-local-only.test.ts
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { setLocale, t } from "@/lib/i18n";
 import { en } from "@/locales";
 import type { AppSettingsSection } from "@/state/store";
