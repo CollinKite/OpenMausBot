@@ -5,6 +5,8 @@
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+// The fork ships LOCAL_ONLY=true (cloud UI hidden); these tests cover the cloud UI itself, so they run with it on.
+vi.mock("../../shared/local-only", () => ({ LOCAL_ONLY: false }));
 import { launchDialogShown, markLaunchDialog } from "@/lib/launch-dialogs";
 import { EMPTY_ONBOARDING, LOCAL_VIEWER, markWelcomeFinished, WELCOME_VERSION, type WelcomeViewer } from "@/lib/onboarding";
 import { setLocale } from "@/lib/i18n";

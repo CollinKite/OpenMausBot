@@ -3,6 +3,8 @@ import { createElement } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
+// The fork ships LOCAL_ONLY=true (cloud UI hidden); these tests cover the cloud UI itself, so they run with it on.
+vi.mock("../../shared/local-only", () => ({ LOCAL_ONLY: false }));
 import type { Message } from "@/state/store";
 
 const dispatch = vi.fn();

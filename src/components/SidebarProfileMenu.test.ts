@@ -1,6 +1,8 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+// The fork ships LOCAL_ONLY=true (cloud UI hidden); these tests cover the cloud UI itself, so they run with it on.
+vi.mock("../../shared/local-only", () => ({ LOCAL_ONLY: false }));
 
 import {
   cloudUsageSummary,

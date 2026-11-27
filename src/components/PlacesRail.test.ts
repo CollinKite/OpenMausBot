@@ -2,6 +2,8 @@
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+// The fork ships LOCAL_ONLY=true (cloud UI hidden); these tests cover the cloud UI itself, so they run with it on.
+vi.mock("../../shared/local-only", () => ({ LOCAL_ONLY: false }));
 import type { RailPlace, RailState } from "../../electron/cloud-rail.mjs";
 import { setLocale } from "@/lib/i18n";
 import { placeInitials, refreshPlaces } from "@/lib/places";

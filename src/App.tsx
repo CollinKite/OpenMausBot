@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { LOCAL_ONLY } from "../shared/local-only";
 import { ChevronLeft, Loader2, Menu } from "lucide-react";
 import { CLOUD_LINK_SETTINGS, openBot, StoreProvider, useStore } from "@/state/store";
 import { nextShortcutBot, shortcutBots, shownBotIds } from "@/lib/sidebar-shortcut-order";
@@ -236,13 +237,13 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
   }), cloudIntent);
   const cloudJobWaiting = Boolean(viewer?.cloudHome && viewer.canSave && cloudIntent.pending);
   const welcome = useCloudWelcome();
-  const welcomeOnScreen = cloudWelcomeVisible({ viewer, connected: state.connected, enginesKnown: state.instances.length > 0, onboarding: state.config?.onboarding }, welcome)
+  const welcomeOnScreen = !LOCAL_ONLY && cloudWelcomeVisible({ viewer, connected: state.connected, enginesKnown: state.instances.length > 0, onboarding: state.config?.onboarding }, welcome)
     && state.activeView === "chat" && !(!remoteClient && localVmWorkspaceBotId);
-  const firstRun = cloudFirstRun({ welcome: welcomeOnScreen, intent: cloudAsk, signIn: cloudSignIn || cloudJobWaiting });
+  const firstRun = LOCAL_ONLY ? null : cloudFirstRun({ welcome: welcomeOnScreen, intent: cloudAsk, signIn: cloudSignIn || cloudJobWaiting });
   const team = state.config?.team ?? null;
   const invited = invitedToTeam(viewer);
   const teamWelcomeRecord = useTeamWelcomeRecord(team && invited ? team.id : null);
-  const teamWelcomeOn = teamWelcomeDue({ team, invited, record: teamWelcomeRecord }) && state.activeView === "chat";
+  const teamWelcomeOn = !LOCAL_ONLY && teamWelcomeDue({ team, invited, record: teamWelcomeRecord }) && state.activeView === "chat";
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -388,9 +389,9 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
   const sidebarShown = !calendarFocus && (sidebarInline || drawerOpen);
   const strips = <>
     <UpdateBanner sidebarIndicator={framed || sidebarShown} />
-    <CloudAsleepStrip />
+    {!LOCAL_ONLY && <CloudAsleepStrip />}
     <LiveConnectionStrip connected={state.connected} hydrated={state.hydrated === true} />
-    <CloudSendStrip cloudHome={state.config?.cloudHome === true} />
+    {!LOCAL_ONLY && <CloudSendStrip cloudHome={state.config?.cloudHome === true} />}
     <HomeLine />
     <AppNotices quiet={paletteOpen || drawerOpen || Boolean(localVmWorkspaceBotId)} viewer={viewer} />
     <CliLoginCard />
@@ -398,7 +399,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
   return (
     <div data-look="app" className={cn("flex h-full flex-col", framed && "bg-frame")} onClickCapture={drawerOpen ? noteDrawerAction : undefined} onKeyDownCapture={drawerOpen ? noteDrawerAction : undefined}>
       <WindowFrameBar notifications={notificationTray} sidebarUpdate={!advanced && sidebarShown} />
-      <BotLimitPopup />
+      {!LOCAL_ONLY && <BotLimitPopup />}
       <ConversationShareDialogs />
       {!framed && strips}
       <div className="relative flex min-h-0 flex-1 overflow-x-clip">
@@ -445,7 +446,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
         <SkillBurgersPage />
       ) : state.activeView === "published-apps" ? (
         <PublishedAppsPage />
-      ) : state.activeView === "announcements" ? (
+      ) : state.activeView === "announcements" && !LOCAL_ONLY ? (
         <AnnouncementsPage />
       ) : state.activeView === "team-files" && state.config?.team ? (
         <TeamFilesPage />
@@ -520,9 +521,9 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
       </div>
       </div>
       {state.appSettingsOpen && <SettingsModal />}
-      {cloudAddOpened.current && <CloudAddDialog />}
-      <CloudHowTo />
-      <CloudSetup viewer={viewer} welcomeShown={welcomeOnScreen} />
+      {!LOCAL_ONLY && cloudAddOpened.current && <CloudAddDialog />}
+      {!LOCAL_ONLY && <CloudHowTo />}
+      {!LOCAL_ONLY && <CloudSetup viewer={viewer} welcomeShown={welcomeOnScreen} />}
       <WelcomeKeeper viewer={viewer} />
       {state.pluginsOpen && (team && viewer?.canSave === false ? <MemberApps /> : <PluginsPanel />)}
       <AppGrantNotice />
@@ -568,7 +569,7 @@ function Application() {
           <Shell viewer={viewer} />
         </ThreadRefsProvider>
         <WelcomeGate viewer={viewer} />
-        <MausBotWelcome viewer={viewer} />
+        {!LOCAL_ONLY && <MausBotWelcome viewer={viewer} />}
         <NewBotNameHost />
         <CloudTimeZoneSync viewer={viewer} />
         <GuidedTour />

@@ -1,6 +1,7 @@
 // Moving some of this computer's bots to My Cloud, in the desktop app only: the dialog that asks which ones before the first
 // move ("Move everything" as the quick way), a bot's own "Move to My Cloud" in its menu, the line that says how it goes,
 // and the one row the bots that moved leave in the sidebar. Main runs the move (electron/bot-move-main.mjs).
+import { LOCAL_ONLY } from "../../shared/local-only";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ArrowRightLeft, Check, Cloud, Loader2, X } from "lucide-react";
@@ -133,7 +134,7 @@ export function useMoveToMyCloud() {
   const names = { bot: asked?.name ?? "" };
   return {
     items(bot: Bot, item: MenuItem): ReactNode[] {
-      if (!known?.available || bot.defaultBot || bot.movedTo || known.moving.includes(bot.id)) return [];
+      if (LOCAL_ONLY || !known?.available || bot.defaultBot || bot.movedTo || known.moving.includes(bot.id)) return [];
       return [item(<Cloud size={16} className="text-ink-secondary" />, t("cloudSend.botMove.menu"), () => { setError(null); setAsked(bot); })];
     },
     dialog: <ConfirmDialog open={asked !== null} tone="neutral" icon={<Cloud size={18} />} title={t("cloudSend.botMove.confirmTitle", names)}

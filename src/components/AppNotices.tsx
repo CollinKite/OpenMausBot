@@ -40,6 +40,7 @@ import { useMoveQuiet } from "./CloudSendStrip";
 import { CloudTrialNoticeCard, useCloudPlanSnapshot } from "./CloudTrialNotice";
 import { GrokMovePopup, reportGrokMovePopup, type GrokMovePopupAction } from "./GrokMovePopup";
 import { GrokMoveDialog } from "./lazy-screens";
+import { LOCAL_ONLY } from "../../shared/local-only";
 import { LinkButton, NoticeCard, NoticeToast, NotNowButton } from "./NoticeCard";
 import { useDesktopNotices, useOtherDialogOpen } from "./notice-dialogs";
 import { localDesktopPage } from "./onboarding/WelcomeGate";
@@ -265,9 +266,13 @@ export function AppNotices({ quiet = false, viewer = null, now = Date.now }: { q
   const launch = launchNotice();
   // After a closed popup only the product-updates question and an announcement card may follow in this launch (nextNotice's
   // FOLLOWERS); nothing else does.
+  // Local-only: only the phone-update and new-look notices remain; every cloud, plan, referral, star, teams, announcement and move notice is off.
+  const localOnly = (map: Parameters<typeof nextNotice>[0]) => LOCAL_ONLY ? { ...map, [TEAMS_NOTICE]: false, [GROK_MOVE_NOTICE]: false, [WHATS_NEW_NOTICE]: false,
+    [UPDATES_CONSENT_NOTICE]: false, [TWO_PLACES_NOTICE]: false, [PRODUCT_HUNT_NOTICE]: false, [CLOUD_INTRO]: false, [CLOUD_TRIAL_NOTICE]: false, [CLOUD_NOTICE]: false,
+    [TOGETHER_NOTICE]: false, [BOAT_OFFER_NOTICE]: false, [ANNOUNCEMENT_NOTICE]: false, [STAR_NOTICE]: false } : map;
   const notice = waits ? null
-    : firstChatQuiet(state) ? (grokNow === true && (launch === null || launch === GROK_MOVE_NOTICE) ? GROK_MOVE_NOTICE : null)
-    : teamsHere || cards || whatsNewOwed || consentHere || simpleDue || boatHere || announcementNow !== false || twoFact !== false || togetherFact !== false || grokNow !== false || phoneNow !== false ? nextNotice({
+    : firstChatQuiet(state) ? (!LOCAL_ONLY && grokNow === true && (launch === null || launch === GROK_MOVE_NOTICE) ? GROK_MOVE_NOTICE : null)
+    : teamsHere || cards || whatsNewOwed || consentHere || simpleDue || boatHere || announcementNow !== false || twoFact !== false || togetherFact !== false || grokNow !== false || phoneNow !== false ? nextNotice(localOnly({
     [TEAMS_NOTICE]: teamsNow,
     [GROK_MOVE_NOTICE]: grokNow,
     [PHONE_UPDATE_NOTICE]: phoneNow,
@@ -287,7 +292,7 @@ export function AppNotices({ quiet = false, viewer = null, now = Date.now }: { q
       : organization === null || moving === null || afterWelcome === null || mausBotFirst || (desktop && !desktopState) ? null : !organization,
     [ANNOUNCEMENT_NOTICE]: announcementNow,
     [STAR_NOTICE]: !bridge || moving || brandStatus().source === "file" || !usedBefore(state.bots) ? false : moving === null ? null : true,
-  }, id => id === TEAMS_NOTICE ? teamsSeen : id === CLOUD_INTRO ? stage === "done" && !introOpen
+  }), id => id === TEAMS_NOTICE ? teamsSeen : id === CLOUD_INTRO ? stage === "done" && !introOpen
     : id === STAR_NOTICE || id === PRODUCT_HUNT_NOTICE || id === BOAT_OFFER_NOTICE ? noticeSeen(record, id) : false, launch, closed) : null;
 
   const shownKey = notice === CLOUD_TRIAL_NOTICE ? key : notice === ANNOUNCEMENT_NOTICE ? `${notice}:${announcement?.id}` : notice;

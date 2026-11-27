@@ -1,5 +1,6 @@
 import { FolderOpen, Hamburger, LayoutGrid, Puzzle, Rocket, Search, UsersRound, X, Zap } from "lucide-react";
 
+import { LOCAL_ONLY } from "../../shared/local-only";
 import { useCloudFilesReady } from "@/lib/cloud-files";
 import { t } from "@/lib/i18n";
 import { useFeature } from "@/lib/use-feature";
@@ -64,8 +65,8 @@ export function SidebarPhoneBar({ query, onQuery }: { query: string; onQuery: (q
   ];
   return (
     <div data-sidebar-phone-bar className="px-3 pb-3 pt-1">
-      <CloudRoomCard />
-      <CloudUsageCard />
+      {!LOCAL_ONLY && <CloudRoomCard />}
+      {!LOCAL_ONLY && <CloudUsageCard />}
       <div className="flex items-center gap-2 not-first:mt-2">
         <SidebarPopoverMenu
           items={items}
