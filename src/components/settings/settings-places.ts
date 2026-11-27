@@ -1,6 +1,7 @@
 // Every real place in Settings, as the person reads it in English: the list bots cite instead of guessing a menu path.
 // shared/settings-places.ts is this list written out (scripts/gen-settings-places.ts); settings-places.test.ts fails
 // when the two differ.
+import { LOCAL_ONLY } from "../../../shared/local-only.ts";
 import type { SettingsPlace } from "../../../shared/settings-places.ts";
 import { ADVANCED_PAGES, fullContext, pageById, SETTINGS_INDEX, SETTINGS_PAGES, type SettingsContext, type SettingsIndexEntry, type SettingsPage } from "./settings-index.ts";
 
@@ -50,7 +51,9 @@ export function buildSettingsPlaces(labels: Readonly<Record<string, string>>): S
   };
   const pagePath = (page: SettingsPage) => `Settings${ARROW}${IDENTITY_PAGE[page.id] ?? label(page.labelKey)}`;
   const places: SettingsPlace[] = [];
-  for (const page of SETTINGS_PAGES) {
+  // Local-only: the Plan & billing page and its rows are not offered, so bots never point at them.
+  const shown = SETTINGS_PAGES.filter((page) => !(LOCAL_ONLY && page.id === "plan"));
+  for (const page of shown) {
     const only = onlyOn(page.when);
     places.push({
       id: `page:${page.id}`, path: pagePath(page), words: page.synonyms,
@@ -58,6 +61,7 @@ export function buildSettingsPlaces(labels: Readonly<Record<string, string>>): S
     });
   }
   for (const entry of SETTINGS_INDEX) {
+    if (LOCAL_ONLY && entry.page === "plan") continue;
     if (entry.jump) {
       places.push({ id: entry.id, path: JUMPS[entry.jump], words: [...new Set([label(entry.labelKey).toLowerCase(), ...(entry.synonyms ?? [])])] });
       continue;

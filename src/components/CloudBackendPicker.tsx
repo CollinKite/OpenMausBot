@@ -1,4 +1,5 @@
 import type { CloudBackend } from "../../shared/wire";
+import { LOCAL_ONLY } from "../../shared/local-only";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { sameFields, useStoreSelector } from "@/state/store-select";
@@ -25,7 +26,7 @@ export function CloudBackendPicker({
           : t("botAccess.cloud.hostedBackendDescription")}
       </div>
       <div className="mt-2 flex overflow-hidden rounded-lg border border-hairline/40">
-        {(["box", "vps"] as const).map((backend, i) => (
+        {(LOCAL_ONLY ? (["vps"] as const) : (["box", "vps"] as const)).map((backend, i) => (
           <button
             key={backend}
             onClick={() => onChange(backend)}
