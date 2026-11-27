@@ -351,7 +351,7 @@ test("Make … my home: only on a server connected by hand that main offers it f
   assert.deepEqual(await rail().call("workspaces:home-offers"), []);
 });
 
-const PRELOAD = readFileSync(new URL("./preload.cjs", import.meta.url), "utf8");
+const PRELOAD = readFileSync(new URL("./preload.cjs", import.meta.url), "utf8").replace("const LOCAL_ONLY = true;", "const LOCAL_ONLY = false;"); // upstream behavior under test
 function preload(origin, { activation = false } = {}) {
   let bridge; const invoked = [];
   vm.runInNewContext(PRELOAD, {

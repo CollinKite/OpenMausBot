@@ -16,6 +16,7 @@ import { openBlankTerminal } from "./terminal-launch.mjs";
 import { UPDATE_TEXT } from "./update-errors.mjs";
 import { createUpdaterCoordinator } from "./updater-coordinator.mjs";
 import { createQuietInstall, installFailed, launchAfter, LOOK_EVERY_MS, updateSeen } from "./update-when-quiet.mjs";
+import { LOCAL_ONLY } from "./local-only.mjs";
 
 export { quietSignals } from "./update-when-quiet-main.mjs";
 
@@ -208,7 +209,8 @@ export function attachUpdaterWindow(mainWindow) {
 
 /** `signals` (quietSignals): what tells a quiet moment; without them a downloaded update installs only on Restart or quit. */
 export function startUpdater(signals = null) {
-  if (!app.isPackaged) {
+  // Local-only fork: never check, download or install upstream releases; update by merging upstream and rebuilding.
+  if (!app.isPackaged || LOCAL_ONLY) {
     updaterCoordinator = null;
     setState({ status: "idle" });
     return;

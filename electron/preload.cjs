@@ -3,6 +3,8 @@ const { contextBridge, ipcRenderer, webFrame, webUtils } = require("electron");
 
 // Sandboxed preloads get Electron's restricted `require`, which cannot load sibling CommonJS files.
 const desktopRemoteClient = process.argv.includes("--openmausbot-remote-client");
+// Local-only fork: mirrors shared/local-only.ts and electron/local-only.mjs (a sandboxed preload cannot require either).
+const LOCAL_ONLY = true;
 
 let pendingPackageInstallUrl = null;
 const packageInstallListeners = new Set();
@@ -262,7 +264,16 @@ const bridge = {
   },
   // Buying another Cloud from the rail's ＋, on this app's page or a hosted Cloud's: plain words in, what the sheet says
   // out; the account, the token and the checkout page stay in main. Only from the person's click where it opens anything.
-  cloudAdd: {
+  cloudAdd: LOCAL_ONLY ? {
+    state: () => Promise.resolve(null),
+    start: () => Promise.resolve({ outcome: "unsupported" }),
+    reopen: () => Promise.resolve(false),
+    copyLink: () => Promise.resolve(false),
+    open: () => Promise.resolve(),
+    interest: () => Promise.resolve(),
+    sheet: () => Promise.resolve(),
+    organization: () => Promise.resolve({ outcome: "unsupported" }),
+  } : {
     state: () => ipcRenderer.invoke("cloud-add:state"),
     start: (tier, name, color, source) => isLocalPage || navigator.userActivation?.isActive === true
       ? ipcRenderer.invoke("cloud-add:start", String(tier), String(name), color === null ? null : String(color), ...(source == null ? [] : [String(source)]))
@@ -816,7 +827,8 @@ const bridge = {
     systemName: () => ipcRenderer.invoke("desktop-profile:system-name"),
   },
   desktopNotices: {
-    state: () => ipcRenderer.invoke("desktop-notices:state"),
+    // Local-only: `cloud` (the flag that lets Cloud sales notices appear) is always false.
+    state: () => ipcRenderer.invoke("desktop-notices:state").then(value => (LOCAL_ONLY && value && typeof value === "object" ? { ...value, cloud: false } : value)),
     seen: id => ipcRenderer.invoke("desktop-notices:seen", String(id)),
     // A Cloud or server page on 0.1.135 or older calls this as its Cloud Pro popup opens, and the whole page went blank
     // when it was missing. Nothing asks main any more: never the first showing today, so that page reports nothing.
