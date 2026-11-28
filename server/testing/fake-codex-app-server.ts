@@ -62,6 +62,11 @@
 //   FAKE_CODEX_LUNA  "1": model/list also offers gpt-6-luna
 //   FAKE_CODEX_TIERS  "1": model/list rows list a Fast service tier, as codex-cli 0.167.2 does; gpt-page-two
 //     already runs on it by default. Set FAKE_CODEX_ULTRAFAST="1" alongside it to also include Ultrafast.
+//   FAKE_CODEX_CYBER  "1": model/list rows carry availableAccessPrograms as codex-cli 0.172.0 does: gpt-fake-default is
+//     available for Daybreak Blue, gpt-page-two is unavailableForModel, the hidden row would be available, and a
+//     daybreak-only gpt-daybreak-blue-latest is listed
+//   FAKE_CODEX_DAYBREAK_REFUSED  "1": a turn/start with cyberAccessProgram fails with the 403 codex-cli 0.172.0 reports for a
+//     model Daybreak does not cover
 //   FAKE_CODEX_EFFORTS  "1": model/list rows declare supportedReasoningEfforts (gpt-fake-default includes "ultra", gpt-page-two stops at "max")
 //   FAKE_CODEX_UPDATED_FILE  while this file exists, the CLI was updated in place: --version answers codex-cli 0.162.1
 //     and model/list also offers gpt-6.1-sol
@@ -95,6 +100,9 @@ import { join } from "node:path";
 const mode = process.env.FAKE_CODEX_MODE ?? "happy";
 const tiers = process.env.FAKE_CODEX_TIERS === "1";
 const efforts = process.env.FAKE_CODEX_EFFORTS === "1";
+const cyber = process.env.FAKE_CODEX_CYBER === "1";
+const accessPrograms = (programs: string[], daybreakAvailability: string) =>
+  cyber ? { availableAccessPrograms: { cyber: programs, daybreakAvailability } } : {};
 const ultrafastTier = process.env.FAKE_CODEX_ULTRAFAST === "1";
 const FAST_TIERS = [
   { id: "priority", name: "Fast", description: "Fastest inference with increased plan usage" },
@@ -666,8 +674,9 @@ process.stdin.on("data", (chunk) => {
             id: msg.id,
             result: {
               data: [
-                { id: "gpt-hidden", displayName: "Hidden", hidden: true, isDefault: false },
+                { id: "gpt-hidden", displayName: "Hidden", hidden: true, isDefault: false, ...accessPrograms(["standard", "daybreakBlue"], "available") },
                 { id: "gpt-page-two", displayName: "GPT Page Two", hidden: false, isDefault: false,
+                  ...accessPrograms(["standard"], "unavailableForModel"),
                   ...(tiers ? { serviceTiers: FAST_TIERS, defaultServiceTier: "priority" } : {}),
                   ...(efforts
                     ? { supportedReasoningEfforts: [{ reasoningEffort: "low" }, { reasoningEffort: "medium" }, { reasoningEffort: "high" }, { reasoningEffort: "xhigh" }, { reasoningEffort: "max" }] }
@@ -687,11 +696,13 @@ process.stdin.on("data", (chunk) => {
                   ? [{ id: "gpt-6-astra", displayName: "GPT-6 Astra", hidden: false, isDefault: true }]
                   : []),
                 { id: "gpt-fake-default", displayName: "GPT Fake Default", hidden: false, isDefault: !hasAstra,
+                  ...accessPrograms(["standard", "daybreakBlue"], "available"),
                   ...(tiers ? { serviceTiers: FAST_TIERS, defaultServiceTier: null } : {}),
                   ...(efforts ? { supportedReasoningEfforts: ["low", "medium", "high", "xhigh", "max", "ultra"] } : {}) },
                 ...(process.env.FAKE_CODEX_LUNA === "1"
                   ? [{ id: "gpt-6-luna", displayName: "GPT-6 Luna", hidden: false, isDefault: false }]
                   : []),
+                ...(cyber ? [{ id: "gpt-daybreak-blue-latest", displayName: "GPT Daybreak Blue", hidden: false, isDefault: false, ...accessPrograms(["daybreakBlue"], "available") }] : []),
                 ...(updated ? [{ id: "gpt-6.1-sol", displayName: "GPT-6.1 Sol", hidden: false, isDefault: false }] : []),
               ],
               nextCursor: "page-2",
@@ -939,6 +950,15 @@ process.stdin.on("data", (chunk) => {
           const message = "This task was blocked by our safety systems.";
           if (mode === "safety-notification") notify("error", { message });
           notify("turn/completed", { turn: { status: "failed", error: { message } } });
+          break;
+        }
+        if (msg.params?.cyberAccessProgram !== undefined && !experimentalApi) {
+          out({ jsonrpc: "2.0", id: msg.id, error: { code: -32602, message: "experimental API required for cyberAccessProgram" } });
+          break;
+        }
+        if (msg.params?.cyberAccessProgram && process.env.FAKE_CODEX_DAYBREAK_REFUSED === "1") {
+          out({ jsonrpc: "2.0", id: msg.id, result: { turn: { id: nativeTurnId } } });
+          notify("turn/completed", { turn: { status: "failed", error: { message: "unexpected status 403 Forbidden: Daybreak isn't available for this model" } } });
           break;
         }
         if (msg.params?.permissions && (!experimentalApi || mode === "config-profile-unsupported")) {

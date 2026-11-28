@@ -4725,6 +4725,87 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     expect(ultraTurnStart.params).not.toHaveProperty("serviceTier");
   });
 
+  it("runs a Daybreak Blue row on its base model and sends cyberAccessProgram on that turn only", async () => {
+    await create();
+    const dump = join(scratch, "daybreak.json");
+    process.env.FAKE_CODEX_DUMP = dump;
+
+    await instance.adapter.sendTurn({ threadId: "t-daybreak", text: "hi", model: "gpt-6-sol+daybreak-blue" });
+    await recorder.until((e) => e.type === "turn.completed" && e.threadId === "t-daybreak");
+
+    const seen = JSON.parse(readFileSync(dump, "utf8"));
+    const threadStart = seen.calls.find((c: any) => c.method === "thread/start");
+    const turnStart = seen.calls.find((c: any) => c.method === "turn/start");
+    expect(threadStart.params).toMatchObject({ model: "gpt-6-sol", modelProvider: "openai" });
+    expect(threadStart.params).not.toHaveProperty("cyberAccessProgram");
+    expect(turnStart.params).toMatchObject({ cyberAccessProgram: "daybreakBlue" });
+    expect(turnStart.params).not.toHaveProperty("serviceTierForTurn");
+    expect(turnStart.params).not.toHaveProperty("serviceTier");
+
+    const plainDump = join(scratch, "daybreak-plain.json");
+    process.env.FAKE_CODEX_DUMP = plainDump;
+    await instance.adapter.sendTurn({ threadId: "t-daybreak-plain", text: "hi", model: "gpt-6-sol" });
+    await recorder.until((e) => e.type === "turn.completed" && e.threadId === "t-daybreak-plain");
+    const plainSeen = JSON.parse(readFileSync(plainDump, "utf8"));
+    expect(plainSeen.calls.find((c: any) => c.method === "thread/start").params.model).toBe("gpt-6-sol");
+    expect(plainSeen.calls.find((c: any) => c.method === "turn/start").params).not.toHaveProperty("cyberAccessProgram");
+  });
+
+  it("resumes the same native thread on the base model when switching between the plain and Daybreak Blue rows", async () => {
+    await create({ mode: "resume" });
+    const turnStartsOf = (file: string) => JSON.parse(readFileSync(file, "utf8")).calls;
+    const run = async (model: string, file: string) => {
+      process.env.FAKE_CODEX_DUMP = join(scratch, file);
+      const { turnId } = await instance.adapter.sendTurn({ threadId: "t-switch", text: "hi", model, resumeCursor: "codex-thread-1", effort: "high" });
+      await recorder.until((e) => e.type === "turn.completed" && e.turnId === turnId);
+      const calls = turnStartsOf(join(scratch, file));
+      return { resume: calls.find((c: any) => c.method === "thread/resume"), start: calls.find((c: any) => c.method === "thread/start"), turn: calls.find((c: any) => c.method === "turn/start") };
+    };
+
+    const daybreak = await run("gpt-6-sol+daybreak-blue", "switch-daybreak.json");
+    expect(daybreak.start).toBeUndefined();
+    expect(daybreak.resume.params).toMatchObject({ threadId: "codex-thread-1", model: "gpt-6-sol", modelProvider: "openai" });
+    expect(daybreak.turn.params).toMatchObject({ threadId: "codex-thread-1", cyberAccessProgram: "daybreakBlue", effort: "high" });
+
+    const plain = await run("gpt-6-sol", "switch-plain.json");
+    expect(plain.start).toBeUndefined();
+    expect(plain.resume.params).toMatchObject({ threadId: "codex-thread-1", model: "gpt-6-sol", modelProvider: "openai" });
+    expect(plain.turn.params).not.toHaveProperty("cyberAccessProgram");
+    expect(plain.turn.params).toMatchObject({ threadId: "codex-thread-1", effort: "high" });
+  });
+
+  it("surfaces Codex's Daybreak refusal once, with no retry and no silent run without Daybreak", async () => {
+    await create();
+    process.env.FAKE_CODEX_DAYBREAK_REFUSED = "1";
+    const dump = join(scratch, "daybreak-refused.json");
+    process.env.FAKE_CODEX_DUMP = dump;
+    try {
+      const { turnId } = await instance.adapter.sendTurn({ threadId: "t-daybreak-refused", text: "hi", model: "gpt-6.2-sol+daybreak-blue" });
+      const done = await recorder.until((e) => e.type === "turn.completed" && e.turnId === turnId);
+      expect(done).toMatchObject({ ok: false });
+      const errors = recorder.events.filter((e) => e.type === "runtime.error" && e.turnId === turnId);
+      expect(errors).toHaveLength(1);
+      expect(errors[0]).toMatchObject({ message: expect.stringContaining("Daybreak isn't available for this model") });
+      expect(recorder.events.some((e) => e.type === "turn.retrying" && e.turnId === turnId)).toBe(false);
+      const turnStarts = JSON.parse(readFileSync(dump, "utf8")).calls.filter((c: any) => c.method === "turn/start");
+      expect(turnStarts).toHaveLength(1);
+      expect(turnStarts[0].params).toMatchObject({ cyberAccessProgram: "daybreakBlue" });
+    } finally {
+      delete process.env.FAKE_CODEX_DAYBREAK_REFUSED;
+    }
+  });
+
+  it("sends a provider-qualified id ending in +daybreak-blue as that provider's model, without cyberAccessProgram", async () => {
+    await create();
+    const dump = join(scratch, "daybreak-qualified.json");
+    process.env.FAKE_CODEX_DUMP = dump;
+    const { turnId } = await instance.adapter.sendTurn({ threadId: "t-daybreak-qualified", text: "hi", model: "local::gpt-6-sol+daybreak-blue" });
+    await recorder.until((e) => e.type === "turn.completed" && e.turnId === turnId);
+    const calls = JSON.parse(readFileSync(dump, "utf8")).calls;
+    expect(calls.find((c: any) => c.method === "thread/start").params).toMatchObject({ model: "gpt-6-sol+daybreak-blue", modelProvider: "local" });
+    expect(calls.find((c: any) => c.method === "turn/start").params).not.toHaveProperty("cyberAccessProgram");
+  });
+
   it("sends no service tier for a plain row", async () => {
     await create();
     const dump = join(scratch, "plain.json");

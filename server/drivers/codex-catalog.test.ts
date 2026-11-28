@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { CodexDriver } from "./codex.ts";
 import {
   decodeCodexSelection,
+  codexCatalogFromModels,
   encodeCodexSelection,
   OFFICIAL_CODEX_PROVIDER,
   readCodexModelCatalog,
@@ -59,6 +60,22 @@ describe("decodeCodexSelection", () => {
       modelProvider: OFFICIAL_CODEX_PROVIDER,
       serviceTier: "ultrafast",
     });
+  });
+
+  it("reads a Daybreak Blue row as its base model with the cyber access program and no service tier", () => {
+    expect(decodeCodexSelection("gpt-6-sol+daybreak-blue")).toEqual({
+      model: "gpt-6-sol",
+      modelProvider: OFFICIAL_CODEX_PROVIDER,
+      cyberAccessProgram: "daybreakBlue",
+    });
+  });
+
+  it("does not read a Fast row with the Daybreak suffix as a combined row", () => {
+    expect(decodeCodexSelection("gpt-6-sol+priority+daybreak-blue")).toEqual({ model: "gpt-6-sol+priority+daybreak-blue", modelProvider: OFFICIAL_CODEX_PROVIDER });
+  });
+
+  it("leaves a provider-qualified id ending in +daybreak-blue to its provider", () => {
+    expect(decodeCodexSelection("local::gpt-6-sol+daybreak-blue")).toEqual({ model: "gpt-6-sol+daybreak-blue", modelProvider: "local" });
   });
 
   it("splits provider-encoded custom ids", () => {
@@ -249,6 +266,70 @@ name = "oMLX"
         { id: "gpt-page-two+ultrafast", label: "GPT Page Two · Ultrafast" },
       ],
     });
+  });
+
+  it("adds a Daybreak Blue row from live model/list data only where Daybreak is available", async () => {
+    chmodSync(FAKE_CLI, 0o755);
+    const catalog = await readCodexModelCatalog(
+      { HOME: join(tmpdir(), "omb-codex-app-server-cyber"), PATH: process.env.PATH, FAKE_CODEX_CYBER: "1" },
+      fetch,
+      FAKE_CLI,
+    );
+
+    expect(catalog).toEqual({
+      default: "gpt-fake-default",
+      options: [
+        { id: "gpt-fake-default", label: "GPT Fake Default" },
+        { id: "gpt-fake-default+daybreak-blue", label: "GPT Fake Default · Daybreak Blue" },
+        { id: "gpt-daybreak-blue-latest", label: "GPT Daybreak Blue" },
+        { id: "gpt-page-two", label: "GPT Page Two" },
+      ],
+    });
+  });
+
+  it("puts the Daybreak Blue row after the Fast rows with the base row's efforts, and never combines them", async () => {
+    chmodSync(FAKE_CLI, 0o755);
+    const catalog = await readCodexModelCatalog(
+      { HOME: join(tmpdir(), "omb-codex-app-server-cyber-tiers"), PATH: process.env.PATH, FAKE_CODEX_CYBER: "1", FAKE_CODEX_TIERS: "1", FAKE_CODEX_EFFORTS: "1" },
+      fetch,
+      FAKE_CLI,
+    );
+
+    const efforts = ["low", "medium", "high", "xhigh", "max", "ultra"];
+    expect(catalog.options.slice(0, 3)).toEqual([
+      { id: "gpt-fake-default", label: "GPT Fake Default", effortLevels: efforts },
+      { id: "gpt-fake-default+priority", label: "GPT Fake Default · Fast", effortLevels: efforts },
+      { id: "gpt-fake-default+daybreak-blue", label: "GPT Fake Default · Daybreak Blue", effortLevels: efforts },
+    ]);
+    expect(catalog.options.map((option) => option.id).filter((id) => id.includes("daybreak-blue+") || id.includes("+priority+"))).toEqual([]);
+    expect(catalog.options.map((option) => option.id)).not.toContain("gpt-page-two+daybreak-blue");
+    expect(catalog.options.map((option) => option.id)).not.toContain("gpt-hidden+daybreak-blue");
+  });
+
+  it("lists no Daybreak Blue rows when the CLI reports no access programs", async () => {
+    chmodSync(FAKE_CLI, 0o755);
+    const catalog = await readCodexModelCatalog({ HOME: join(tmpdir(), "omb-codex-app-server-no-cyber"), PATH: process.env.PATH }, fetch, FAKE_CLI);
+    expect(catalog.options.some((option) => option.id.endsWith("+daybreak-blue"))).toBe(false);
+  });
+
+  it("strips Daybreak Blue rows too when model_catalog_json routes models to a custom provider", async () => {
+    chmodSync(FAKE_CLI, 0o755);
+    const home = scratchHome({
+      "config.toml": [
+        'model = "gpt-fake-default"',
+        'model_provider = "gw"',
+        "model_catalog_json = 'gw-models.json'",
+        "",
+        "[model_providers.gw]",
+        'name = "My gateway"',
+        'base_url = "http://127.0.0.1:9/v1"',
+        "",
+      ].join("\n"),
+    });
+
+    const catalog = await readCodexModelCatalog({ HOME: home, PATH: process.env.PATH, FAKE_CODEX_CYBER: "1", FAKE_CODEX_TIERS: "1" }, fetch, FAKE_CLI);
+
+    expect(catalog.options.map((option) => option.id)).toEqual(["gw::gpt-fake-default", "gw::gpt-daybreak-blue-latest", "gw::gpt-page-two"]);
   });
 
   it("strips all tiered options when model_catalog_json routes models to a custom provider", async () => {
@@ -444,5 +525,66 @@ name = "oMLX"
     } finally {
       await instance.dispose();
     }
+  });
+});
+
+describe("codexCatalogFromModels Daybreak Blue rows", () => {
+  const programs = (cyber: string[] | null, daybreakAvailability = "available") =>
+    cyber === null ? { availableAccessPrograms: null } : { availableAccessPrograms: { cyber, daybreakAvailability } };
+  const row = (id: string, extra: Record<string, unknown> = {}) => ({ id, displayName: id.toUpperCase(), hidden: false, isDefault: false, ...extra });
+  const ids = (models: unknown[]) => codexCatalogFromModels(models as never)!.options.map((option) => option.id);
+
+  it("adds one row right after a model that is available for Daybreak Blue, with the base row's metadata", () => {
+    const catalog = codexCatalogFromModels([
+      row("gpt-6-sol", { ...programs(["standard", "daybreakBlue"]), supportedReasoningEfforts: ["low", "high"] }),
+      row("gpt-5.5"),
+    ] as never);
+    expect(catalog!.options).toEqual([
+      { id: "gpt-6-sol", label: "GPT-6-SOL", effortLevels: ["low", "high"] },
+      { id: "gpt-6-sol+daybreak-blue", label: "GPT-6-SOL · Daybreak Blue", effortLevels: ["low", "high"] },
+      { id: "gpt-5.5", label: "GPT-5.5" },
+    ]);
+  });
+
+  it("places the Daybreak row after the model's Fast row, with no Fast plus Daybreak combination", () => {
+    const fast = { serviceTiers: [{ id: "priority", name: "Fast" }], defaultServiceTier: null };
+    expect(ids([row("gpt-6-sol", { ...programs(["standard", "daybreakBlue"]), ...fast })])).toEqual([
+      "gpt-6-sol", "gpt-6-sol+priority", "gpt-6-sol+daybreak-blue",
+    ]);
+  });
+
+  it("adds nothing when Daybreak is unavailableForModel, enrollmentRequired or default", () => {
+    for (const availability of ["unavailableForModel", "enrollmentRequired", "default"]) {
+      expect(ids([row("gpt-6-sol", programs(["standard", "daybreakBlue"], availability))])).toEqual(["gpt-6-sol"]);
+    }
+  });
+
+  it("adds nothing when the model lists only standard, or availableAccessPrograms is null or missing", () => {
+    expect(ids([row("gpt-6.2-sol", programs(["standard"], "unavailableForModel"))])).toEqual(["gpt-6.2-sol"]);
+    expect(ids([row("gpt-6.2-sol", programs(["standard"]))])).toEqual(["gpt-6.2-sol"]);
+    expect(ids([row("gpt-x", programs(null))])).toEqual(["gpt-x"]);
+    expect(ids([row("gpt-x")])).toEqual(["gpt-x"]);
+    expect(ids([row("gpt-x", { availableAccessPrograms: { daybreakAvailability: "available" } })])).toEqual(["gpt-x"]);
+  });
+
+  it("leaves a daybreak-only model as its one plain row", () => {
+    expect(ids([row("gpt-daybreak-blue-latest", programs(["daybreakBlue"]))])).toEqual(["gpt-daybreak-blue-latest"]);
+  });
+
+  it("adds nothing for a hidden model and keeps the default on the base row", () => {
+    const catalog = codexCatalogFromModels([
+      row("gpt-reserve", { hidden: true, ...programs(["standard", "daybreakBlue"]) }),
+      row("gpt-6-sol", { isDefault: true, ...programs(["standard", "daybreakBlue"]) }),
+    ] as never);
+    expect(catalog!.options.map((option) => option.id)).toEqual(["gpt-6-sol", "gpt-6-sol+daybreak-blue"]);
+    expect(catalog!.default).toBe("gpt-6-sol");
+  });
+
+  it("adds no row to an id that is already a variant, and no duplicate", () => {
+    expect(ids([row("gpt-6-sol+daybreak-blue", programs(["standard", "daybreakBlue"]))])).toEqual(["gpt-6-sol+daybreak-blue"]);
+    expect(ids([
+      row("gpt-6-sol", programs(["standard", "daybreakBlue"])),
+      row("gpt-6-sol+daybreak-blue"),
+    ])).toEqual(["gpt-6-sol", "gpt-6-sol+daybreak-blue"]);
   });
 });
