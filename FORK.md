@@ -29,12 +29,19 @@ Needs Node 24+ and pnpm 10.
 git clone https://github.com/CollinKite/OpenMausBot.git
 cd OpenMausBot
 pnpm install
-pnpm package:prepare && pnpm build:speech && pnpm build:cua
-CSC_IDENTITY_AUTO_DISCOVERY=false pnpm exec electron-builder --mac dir --arm64
-codesign --force --deep --sign - release/mac-arm64/OpenMausBot.app
+OMB_MAC_SIGN_IDENTITY=<SHA-1 of your code-signing certificate> node scripts/build-mac-local.mjs
 ```
 
 The app is in `release/mac-arm64/OpenMausBot.app`. Your data lives in `~/.openmausbot` and survives rebuilds.
+
+**Keep macOS permissions across updates.** macOS ties Accessibility, Screen Recording, Microphone and Speech
+Recognition to the app's code signature. Sign every build with the same certificate (any Developer ID Application or
+Apple Development certificate; list yours with `security find-identity -v -p codesigning`) and the permissions carry
+over to each new build. After building, the script checks the new build against `/Applications/OpenMausBot.app` and
+exits non-zero if installing it would lose permissions; run the check on its own with
+`node scripts/mac-signing-gate.mjs --candidate release/mac-arm64/OpenMausBot.app`. Moving to a new certificate, or from
+an official upstream build, needs the permissions re-added once. Without a certificate, `node scripts/build-mac-local.mjs
+--adhoc` still builds, but macOS treats every build as a new app and the permissions must be re-added after each install.
 
 ## License
 
