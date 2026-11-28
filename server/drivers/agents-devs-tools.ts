@@ -2,6 +2,7 @@
 // the bot answering it writes the summary that goes with it.
 import type { ToolCallContext, ToolCallResult } from "./agents-call.ts";
 import type { Json } from "./agents-client.ts";
+import { LOCAL_ONLY } from "../../shared/local-only.ts";
 
 export const DEVS_TOOL_NAMES: ReadonlySet<string> = new Set(["report_bug"]);
 export const DEVS_REPORT_PATH = "/api/internal/devs/report";
@@ -15,7 +16,7 @@ export async function callDevsTool(_name: string, args: Json, context: ToolCallC
   return ok ? { text: String(answer.text ?? "Sent.") } : { text: String(answer.error ?? "The report could not be sent. Try again shortly."), isError: true };
 }
 
-export const DEVS_TOOL_DEFINITIONS = [
+export const DEVS_TOOL_DEFINITIONS = LOCAL_ONLY ? [] : [
   {
     name: "report_bug",
     description:

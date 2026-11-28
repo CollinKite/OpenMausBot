@@ -11,6 +11,8 @@ Every change sits behind one flag, `LOCAL_ONLY` (in `shared/local-only.ts`, `ele
 
 - **No usage analytics.** Nothing is sent to PostHog: the library never loads, no events, no daily snapshot, no desktop
   launch events. The Usage analytics switch is removed from Settings.
+- **No automatic bug reports.** `@devs` is ordinary chat text. The app does not send reports, retry queued reports, or
+  poll for report status. Phone pairing and connections to your own OpenMausBot servers are available.
 - **No cloud sales.** No MausBot Cloud ads, trials, plans, upsells or purchase screens, and no announcement cards.
 - **No auto-updater.** The app does not download or install upstream builds. Update by pulling this repo and rebuilding.
 - **Fresh model lists.** Model catalogs refresh on their own (every 15 minutes, hourly in the background, and when the
