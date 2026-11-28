@@ -19,10 +19,11 @@ function recorded() {
 }
 
 describe("local-only app settings: no usage analytics", () => {
-  it("offers bots no Usage analytics switch", () => {
+  it("offers bots neither Usage analytics nor Product update emails", () => {
     expect(LOCAL_ONLY).toBe(true);
     const { seen, entries } = recorded();
     expect(seen.map((entry) => entry.id)).not.toContain("general.analytics");
+    expect(seen.map((entry) => entry.id)).not.toContain("account.productEmails");
     expect(entries).toHaveLength(seen.length);
     expect(seen.some((entry) => entry.where === "analytics")).toBe(false);
     expect(seen.some((entry) => entry.words.includes("telemetry") || entry.words.includes("tracking"))).toBe(false);

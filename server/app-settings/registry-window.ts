@@ -6,8 +6,6 @@ import { personOnly, type SettingEntry, type WindowPref } from "./registry.ts";
 
 const turn = (on: boolean, yes: string, no: string) => (on ? yes : no);
 
-const LOCAL_ONLY_HIDDEN_PREFS: ReadonlySet<string> = new Set<WindowPrefId>(["general.analytics", "account.productEmails"]);
-
 /** `read` is the window's last report of its preferences. */
 export function windowEntries(windowPref: WindowPref, read: (id: WindowPrefId) => unknown): SettingEntry[] {
   /** Simple mode draws this one as if unset (unless `shown`), so a change while the window is on Simple would show nothing:
@@ -21,7 +19,7 @@ export function windowEntries(windowPref: WindowPref, read: (id: WindowPrefId) =
   const wayIn = (id: Parameters<WindowPref>[0], label: string, help: string, where: Parameters<WindowPref>[3], synonyms: string[], yes: string) =>
     windowPref(id, label, help, where, synonyms, "true (turning it off is done by the person, in Settings)",
       { says: () => yes, refusal: (on: boolean) => (on ? null : personOnly(`Turning off ${label}`, where)) });
-  const entries: SettingEntry[] = [
+  return [
     flag("appearance.userBubbles", "Coloured messages", "Your own messages take the bot's colour.", "bubbles", ["bubbles", "message color", "my messages"],
       "Colour your messages with each bot's colour", "Show your messages in plain grey"),
     flag("appearance.showThreads", "Threads in the sidebar", "List each bot's conversations under it in the sidebar.", "layout", ["threads", "conversations", "sidebar"],
@@ -58,8 +56,8 @@ export function windowEntries(windowPref: WindowPref, read: (id: WindowPrefId) =
       `{"enabled":true|false,"key":${TALK_KEYS.map((key) => `"${key}"`).join(" | ")}}`, {
         says: ({ enabled, key }: { enabled: boolean; key: string }) => (enabled ? `Hold ${key.replaceAll("-", "+")} anywhere to talk to MausBot` : "Turn off the talk shortcut"),
       }),
-    flag("account.productEmails", "Product update emails", "MausBot emails you product updates.", "emails", ["emails", "newsletter", "product updates", "email updates"],
-      "Get MausBot product update emails (your email address is sent to MausBot)", "Stop MausBot product update emails"),
+    ...(LOCAL_ONLY ? [] : [flag("account.productEmails", "Product update emails", "MausBot emails you product updates.", "emails", ["emails", "newsletter", "product updates", "email updates"],
+      "Get MausBot product update emails (your email address is sent to MausBot)", "Stop MausBot product update emails")]),
     wayIn("remote.wifi", "Same Wi-Fi", "Paired phones reach this computer on the same Wi-Fi network.", "wifi", ["wifi", "wi-fi", "lan", "local network", "remote access"],
       "Let your paired phones reach this computer on the same Wi-Fi"),
     wayIn("remote.relay", "Reach from anywhere", "Paired phones reach this computer from anywhere through MausBot's relay (needs a MausBot sign-in).", "relay", ["relay", "anywhere", "away", "remote access"],
@@ -69,5 +67,4 @@ export function windowEntries(windowPref: WindowPref, read: (id: WindowPrefId) =
     flag("remote.keepAwake", "Keep awake", "Keep this computer awake while a way in is on, so paired phones can reach it.", "keep-awake", ["sleep", "awake", "overnight"],
       "Keep this computer awake so paired phones can reach it", "Let this computer sleep"),
   ];
-  return LOCAL_ONLY ? entries.filter((entry) => !LOCAL_ONLY_HIDDEN_PREFS.has(entry.id)) : entries;
 }
