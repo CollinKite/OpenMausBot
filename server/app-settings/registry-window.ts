@@ -6,6 +6,8 @@ import { personOnly, type SettingEntry, type WindowPref } from "./registry.ts";
 
 const turn = (on: boolean, yes: string, no: string) => (on ? yes : no);
 
+const LOCAL_ONLY_HIDDEN_PREFS: ReadonlySet<string> = new Set<WindowPrefId>(["general.analytics", "account.productEmails"]);
+
 /** `read` is the window's last report of its preferences. */
 export function windowEntries(windowPref: WindowPref, read: (id: WindowPrefId) => unknown): SettingEntry[] {
   /** Simple mode draws this one as if unset (unless `shown`), so a change while the window is on Simple would show nothing:
@@ -19,7 +21,7 @@ export function windowEntries(windowPref: WindowPref, read: (id: WindowPrefId) =
   const wayIn = (id: Parameters<WindowPref>[0], label: string, help: string, where: Parameters<WindowPref>[3], synonyms: string[], yes: string) =>
     windowPref(id, label, help, where, synonyms, "true (turning it off is done by the person, in Settings)",
       { says: () => yes, refusal: (on: boolean) => (on ? null : personOnly(`Turning off ${label}`, where)) });
-  return [
+  const entries: SettingEntry[] = [
     flag("appearance.userBubbles", "Coloured messages", "Your own messages take the bot's colour.", "bubbles", ["bubbles", "message color", "my messages"],
       "Colour your messages with each bot's colour", "Show your messages in plain grey"),
     flag("appearance.showThreads", "Threads in the sidebar", "List each bot's conversations under it in the sidebar.", "layout", ["threads", "conversations", "sidebar"],
@@ -67,4 +69,5 @@ export function windowEntries(windowPref: WindowPref, read: (id: WindowPrefId) =
     flag("remote.keepAwake", "Keep awake", "Keep this computer awake while a way in is on, so paired phones can reach it.", "keep-awake", ["sleep", "awake", "overnight"],
       "Keep this computer awake so paired phones can reach it", "Let this computer sleep"),
   ];
+  return LOCAL_ONLY ? entries.filter((entry) => !LOCAL_ONLY_HIDDEN_PREFS.has(entry.id)) : entries;
 }

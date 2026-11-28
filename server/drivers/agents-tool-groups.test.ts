@@ -1,6 +1,6 @@
 // Every agents tool sits in exactly one switchable group or in the core, and turning a group off takes out that group's
 // tools and nothing else, byte for byte.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { TOOL_GROUP_TOKENS, TOOL_GROUPS, type ToolGroup } from "../../shared/tool-groups.ts";
 import { WATCHER_OPTIONS_CARD_BOT_ID } from "../../shared/options-card.ts";
@@ -8,6 +8,9 @@ import { DATA_TOOLS } from "../data/tools.ts";
 import { EMAIL_TOOLS } from "../email/tools.ts";
 import { availableTools, catalogProfileFromEnv } from "./agents-catalog.ts";
 import { CORE_TOOLS, OWN_SWITCH_TOOLS, serverTurnedOff, TOOL_GROUP_MEMBERS, toolsOffNames } from "./agents-tool-groups.ts";
+
+// Upstream behaviour: the full catalog, report_bug included. The fork's own checks are in *.local-only.test.ts.
+vi.mock("../../shared/local-only.ts", () => ({ LOCAL_ONLY: false }));
 
 /** Every host switch on: a Chief's MausBot on a server with a cloud computer, images, hosting and research. */
 const FULLEST = {
