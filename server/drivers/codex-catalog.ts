@@ -9,7 +9,7 @@ import { EFFORT_LEVELS, isEffortLevel } from "../../shared/wire.ts";
 import { qualifiedModelLabel } from "../contracts.ts";
 import { killCliTree, spawnCli } from "../procs.ts";
 import { codexHome } from "./codex-identity.ts";
-import { MODEL_ID, SEP, TIERED_ID, codexTierOf } from "./codex-tier.ts";
+import { DAYBREAK_BLUE_SUFFIX, MODEL_ID, SEP, TIERED_ID, codexCyberOf, codexTierOf } from "./codex-tier.ts";
 import { unconfirmedModelCatalog } from "../startup-model-catalog.ts";
 import { codexLocalProviderArgs, mergeLocalInject } from "./local-inject.ts";
 
@@ -45,6 +45,7 @@ export function decodeCodexSelection(id: string | null | undefined): {
   model: string | null;
   modelProvider: string | null;
   serviceTier?: string;
+  cyberAccessProgram?: "daybreakBlue";
 } {
   if (!id) return { model: null, modelProvider: null };
   const sep = id.indexOf(SEP);
@@ -53,6 +54,8 @@ export function decodeCodexSelection(id: string | null | undefined): {
   }
   // A bare id is official: a new cloud model must not fall through to the user's local provider.
   if (!MODEL_ID.test(id)) return { model: id, modelProvider: null };
+  const cyber = codexCyberOf(id);
+  if (cyber) return { model: cyber.model, modelProvider: OFFICIAL_CODEX_PROVIDER, cyberAccessProgram: cyber.cyberAccessProgram };
   const tiered = codexTierOf(id);
   if (tiered) return { model: tiered.model, modelProvider: OFFICIAL_CODEX_PROVIDER, serviceTier: tiered.tier };
   return { model: id, modelProvider: OFFICIAL_CODEX_PROVIDER };
@@ -60,7 +63,7 @@ export function decodeCodexSelection(id: string | null | undefined): {
 
 /** The model and provider a thread is started or resumed with: a routed (company or endpoint) instance and a ChatGPT plan
  * name their own, any other follows the model's selection. */
-export function codexThreadSelection(route: { routedProvider?: string; plan: boolean }, model: string | null | undefined): { model?: string | null; modelProvider: string | null; serviceTier?: string } {
+export function codexThreadSelection(route: { routedProvider?: string; plan: boolean }, model: string | null | undefined): { model?: string | null; modelProvider: string | null; serviceTier?: string; cyberAccessProgram?: "daybreakBlue" } {
   if (route.routedProvider) return { model, modelProvider: route.routedProvider };
   return route.plan ? { model, modelProvider: "openai_chatgpt_plan" } : decodeCodexSelection(model);
 }
@@ -80,6 +83,7 @@ interface CodexAppServerModel {
   serviceTiers?: unknown;
   defaultServiceTier?: unknown;
   supportedReasoningEfforts?: unknown;
+  availableAccessPrograms?: unknown;
 }
 
 const FAST_TIER = /fast/i;
@@ -113,6 +117,47 @@ function fastTiers(row: CodexAppServerModel): Array<{ id: string; name: string }
     tiers.push({ id, name: trimmedName });
   }
   return tiers;
+}
+
+/** Whether the account may run this model under Daybreak Blue: it lists both the standard and daybreakBlue cyber programs and
+ * Daybreak is "available" (not enrollmentRequired / unavailableForModel / default). A daybreak-only model is already a plain row. */
+function offersDaybreakBlue(row: CodexAppServerModel): boolean {
+  const programs = row.availableAccessPrograms as { cyber?: unknown; daybreakAvailability?: unknown } | null | undefined;
+  if (!programs || typeof programs !== "object" || !Array.isArray(programs.cyber)) return false;
+  return programs.daybreakAvailability === "available" && programs.cyber.includes("standard") && programs.cyber.includes("daybreakBlue");
+}
+
+/** Picker rows from model/list data: each visible model, then its Fast rows, then its Daybreak Blue row. */
+export function codexCatalogFromModels(models: readonly CodexAppServerModel[]): ModelCatalog | null {
+  const options: ModelCatalog["options"] = [];
+  const seen = new Set<string>();
+  const seenOptions = new Set<string>();
+  let defaultModel: string | null = null;
+  for (const row of models) {
+    if (row.hidden === true || typeof row.id !== "string" || !MODEL_ID.test(row.id) || seenOptions.has(row.id)) continue;
+    seen.add(row.id);
+    seenOptions.add(row.id);
+    const label = typeof row.displayName === "string" && row.displayName.trim() ? row.displayName : row.id;
+    const effortLevels = supportedEffortLevels(row);
+    const meta = effortLevels !== undefined ? { effortLevels } : {};
+    options.push({ id: row.id, label, ...meta });
+    if (!TIERED_ID.test(row.id)) {
+      for (const tier of fastTiers(row)) {
+        const tierId = `${row.id}+${tier.id}`;
+        if (seenOptions.has(tierId)) continue;
+        seenOptions.add(tierId);
+        options.push({ id: tierId, label: `${label} · ${tier.name}`, ...meta });
+      }
+      const daybreakId = `${row.id}${DAYBREAK_BLUE_SUFFIX}`;
+      if (offersDaybreakBlue(row) && !seenOptions.has(daybreakId)) {
+        seenOptions.add(daybreakId);
+        options.push({ id: daybreakId, label: `${label} · Daybreak Blue`, ...meta });
+      }
+    }
+    if (row.isDefault === true) defaultModel = row.id;
+  }
+  if (!options.length) return null;
+  return { default: defaultModel && seen.has(defaultModel) ? defaultModel : options[0].id, options };
 }
 
 /** The installed Codex CLI's own ChatGPT catalog, every page: it changes more often than our releases. */
@@ -197,36 +242,7 @@ export function readCodexAppServerModelCatalog(
           continue;
         }
 
-        const options: ModelCatalog["options"] = [];
-        const seen = new Set<string>();
-        const seenOptions = new Set<string>();
-        let defaultModel: string | null = null;
-        for (const row of models) {
-          if (row.hidden === true || typeof row.id !== "string" || !MODEL_ID.test(row.id) || seenOptions.has(row.id)) continue;
-          seen.add(row.id);
-          seenOptions.add(row.id);
-          const label = typeof row.displayName === "string" && row.displayName.trim() ? row.displayName : row.id;
-          const effortLevels = supportedEffortLevels(row);
-          const meta = effortLevels !== undefined ? { effortLevels } : {};
-          options.push({ id: row.id, label, ...meta });
-          if (!TIERED_ID.test(row.id)) {
-            for (const tier of fastTiers(row)) {
-              const tierId = `${row.id}+${tier.id}`;
-              if (seenOptions.has(tierId)) continue;
-              seenOptions.add(tierId);
-              options.push({ id: tierId, label: `${label} · ${tier.name}`, ...meta });
-            }
-          }
-          if (row.isDefault === true) defaultModel = row.id;
-        }
-        if (!options.length) {
-          finish(null);
-          return;
-        }
-        finish({
-          default: defaultModel && seen.has(defaultModel) ? defaultModel : options[0].id,
-          options,
-        });
+        finish(codexCatalogFromModels(models));
       }
     });
     child.on("error", () => finish(null));
@@ -449,7 +465,7 @@ async function catalogAround(
 
   const main = parseCodexToml(mainText);
   const listingProvider = listedByCli ? catalogFileProvider(main) : null;
-  const listed = listingProvider ? official.options.filter((option) => codexTierOf(option.id) === null) : [];
+  const listed = listingProvider ? official.options.filter((option) => codexTierOf(option.id) === null && codexCyberOf(option.id) === null) : [];
   if (listingProvider) official = { default: encodeCodexSelection(listingProvider, official.default), options: [] };
   const known = new Map(main.providers.map((provider) => [provider.id, provider]));
   const named = collectCatalogNames(home);
