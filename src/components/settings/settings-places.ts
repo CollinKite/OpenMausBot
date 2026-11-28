@@ -31,6 +31,12 @@ const KINDS: ReadonlyArray<{ only: string; ctx: Partial<SettingsContext> }> = [
   { only: "a MausBot Cloud's Settings, for its owner or admins", ctx: { cloud: true, storage: true } },
 ];
 
+/** Local-only: a page or row that no kind of place shows (Plan & billing, Usage analytics) is not a place, so bots never
+ * point at it. Upstream lists every page and row, so this is always true there. */
+export function offered(shows: (ctx: SettingsContext) => boolean): boolean {
+  return !LOCAL_ONLY || [...Object.values(SEEN), ...KINDS.map(({ ctx }) => ctx)].some((ctx) => shows(fullContext(ctx)));
+}
+
 function onlyOn(shows: (ctx: SettingsContext) => boolean): string | undefined {
   const seen = (Object.keys(SEEN) as Array<keyof typeof SEEN>).filter((name) => shows(fullContext(SEEN[name])));
   if (seen.length === 3) return undefined;
@@ -51,9 +57,7 @@ export function buildSettingsPlaces(labels: Readonly<Record<string, string>>): S
   };
   const pagePath = (page: SettingsPage) => `Settings${ARROW}${IDENTITY_PAGE[page.id] ?? label(page.labelKey)}`;
   const places: SettingsPlace[] = [];
-  // Local-only: the Plan & billing page and its rows are not offered, so bots never point at them.
-  const shown = SETTINGS_PAGES.filter((page) => !(LOCAL_ONLY && page.id === "plan"));
-  for (const page of shown) {
+  for (const page of SETTINGS_PAGES.filter((page) => offered(page.when))) {
     const only = onlyOn(page.when);
     places.push({
       id: `page:${page.id}`, path: pagePath(page), words: page.synonyms,
@@ -61,7 +65,7 @@ export function buildSettingsPlaces(labels: Readonly<Record<string, string>>): S
     });
   }
   for (const entry of SETTINGS_INDEX) {
-    if (LOCAL_ONLY && entry.page === "plan") continue;
+    if (!offered((ctx) => pageById(entry.page).when(ctx) && (entry.when?.(ctx) ?? true))) continue;
     if (entry.jump) {
       places.push({ id: entry.id, path: JUMPS[entry.jump], words: [...new Set([label(entry.labelKey).toLowerCase(), ...(entry.synonyms ?? [])])] });
       continue;

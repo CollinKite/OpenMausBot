@@ -7,6 +7,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setLocale } from "@/lib/i18n";
 import type { AppSettingsSection } from "@/state/store";
 
+// The fork ships LOCAL_ONLY=true, which removes the Privacy row these tests open; they cover upstream's Settings, so they run
+// with it off. The local-only Settings are covered in settings-local-only.test.ts and SettingsWindow.local-only.test.ts.
+vi.mock("../../../shared/local-only", () => ({ LOCAL_ONLY: false }));
+
 const fx = vi.hoisted(() => ({
   section: "overview" as AppSettingsSection,
   listeners: new Set<() => void>(),

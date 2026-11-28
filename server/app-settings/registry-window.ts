@@ -1,6 +1,7 @@
 // More preferences the app window keeps, or reaches through the desktop app's bridge, each applied with Undo on a card
 // saying what it does. A window that can't apply one (a browser has no desktop bridge) refuses it.
 import { PLACE_SWATCHES, TALK_KEYS, type WindowPrefId } from "../../shared/app-settings.ts";
+import { LOCAL_ONLY } from "../../shared/local-only.ts";
 import { personOnly, type SettingEntry, type WindowPref } from "./registry.ts";
 
 const turn = (on: boolean, yes: string, no: string) => (on ? yes : no);
@@ -45,8 +46,10 @@ export function windowEntries(windowPref: WindowPref, read: (id: WindowPrefId) =
       "Show a system notification when a bot finishes or needs you", "Stop system notifications from bots"),
     flag("general.notificationFeed", "Notification feed", "Keep a feed of what bots did in the notifications panel.", "notifications", ["feed", "notification feed", "inbox"],
       "Keep a feed of bot updates", "Turn off the feed of bot updates"),
-    flag("general.analytics", "Usage analytics", "Send anonymous usage data to MausBot (PostHog) to improve the app.", "analytics", ["analytics", "telemetry", "privacy", "tracking"],
-      "Send anonymous usage data from this app to MausBot's analytics (PostHog), off this computer", "Stop sending usage analytics"),
+    // Local-only: no usage analytics and no Privacy row in Settings, so bots have no switch to offer or place to name.
+    // "analytics" is a place only upstream lists, hence the cast.
+    ...(LOCAL_ONLY ? [] : [flag("general.analytics", "Usage analytics", "Send anonymous usage data to MausBot (PostHog) to improve the app.", "analytics" as unknown as Parameters<WindowPref>[3], ["analytics", "telemetry", "privacy", "tracking"],
+      "Send anonymous usage data from this app to MausBot's analytics (PostHog), off this computer", "Stop sending usage analytics")]),
     flag("general.openAtLogin", "Open at login", "Start MausBot when you log in to this computer (desktop app).", "startup", ["startup", "launch", "login", "open at login"],
       "Open MausBot when you log in", "Don't open MausBot at login"),
     windowPref("general.talkShortcut", "Talk shortcut", "A key held anywhere on this Mac to talk to MausBot (desktop app).", "talk", ["talk", "voice", "dictation", "microphone", "hotkey"],

@@ -4,6 +4,10 @@
 import { gunzipSync } from "node:zlib";
 import { expect, it, vi } from "vitest";
 
+// The fork ships LOCAL_ONLY=true (no usage analytics); this test covers upstream's analytics wiring, so it runs with it off.
+// analytics.local-only.test.ts covers the fork, where nothing is sent.
+vi.mock("../../shared/local-only", () => ({ LOCAL_ONLY: false }));
+
 const TOKEN = "phc_m2hP39w8y2gLPvHgDvSXAu6xcZ3agjf4ruL56rGcMZEe";
 const STORED = `ph_${TOKEN}_posthog`;
 const FIRST_PAGE = "https://first-tenant.mausbot.cloud/rooms/FIRST-ROOM?share-computer=FIRST-COMPUTER&utm_source=first-campaign";
