@@ -16,3 +16,22 @@ describe("local-only Settings", () => {
     }
   });
 });
+
+describe("local-only Settings: no usage analytics", () => {
+  const ANALYTICS_WORDS = ["analytics", "usage analytics", "telemetry", "privacy"];
+
+  it("does not find the Usage analytics switch in search, on a desktop or in a browser, Simple or Advanced", () => {
+    for (const ctx of [fullContext(), fullContext({ advanced: false }), fullContext({ desktop: false })]) {
+      for (const query of ANALYTICS_WORDS) {
+        const hits = searchSettings(query, ctx, (entry) => entry.labelKey, (page) => page.labelKey);
+        expect(hits.some((hit) => hit.entry.id === "analytics" || hit.entry.anchor === "privacy"), `${query}`).toBe(false);
+        expect(hits.some((hit) => hit.entry.id === "page:general"), `${query} lands on General`).toBe(false);
+      }
+    }
+  });
+
+  it("still finds General's other rows", () => {
+    const hits = searchSettings("notifications", fullContext(), (entry) => entry.labelKey, (page) => page.labelKey);
+    expect(hits.some((hit) => hit.entry.page === "general" || hit.entry.page === "app")).toBe(true);
+  });
+});

@@ -1,4 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+// The fork ships LOCAL_ONLY=true (no usage analytics); these tests cover upstream's analytics itself, so they run with it off.
+vi.mock("../../shared/local-only", () => ({ LOCAL_ONLY: false }));
 
 import { connectAiStep } from "./connect-ai-events";
 import { loadWaitingFor } from "./app-load";
