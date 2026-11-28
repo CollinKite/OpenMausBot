@@ -2,6 +2,7 @@
 // far as a page, so main says how far each launch got. It honours the same Usage analytics switch as the pages.
 import { randomUUID } from "node:crypto";
 import { readLastRunVersion } from "./startup-cache-eviction.mjs";
+import { LOCAL_ONLY } from "./local-only.mjs";
 
 // The app's own PostHog project; the phc_ token is a write-only public key, the same one the app's pages send with.
 const TOKEN = "phc_m2hP39w8y2gLPvHgDvSXAu6xcZ3agjf4ruL56rGcMZEe";
@@ -85,8 +86,12 @@ export function createLaunchAnalytics({ fetch, choice, lastVersion, version, pla
   };
 }
 
+/** Local-only fork: launch analytics that record and send nothing. */
+export const NO_LAUNCH_ANALYTICS = Object.freeze({ stage() {}, serverFailed() {}, crashed() {} });
+
 /** This app's launch: Electron's own `app` and `session`, and the desktop's kept choices. */
-export function desktopLaunchAnalytics({ app, session, prefs, env = process.env }) {
+export function desktopLaunchAnalytics({ app, session, prefs, env = process.env, localOnly = LOCAL_ONLY }) {
+  if (localOnly) return NO_LAUNCH_ANALYTICS;
   return createLaunchAnalytics({
     fetch: (...args) => session.defaultSession.fetch(...args), choice: () => prefs.analytics(), lastVersion: readLastRunVersion(app.getPath("userData")),
     version: app.getVersion(), platform: process.platform, packaged: app.isPackaged, env,
