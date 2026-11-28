@@ -1,3 +1,5 @@
+> **Local-only fork.** This fork of OpenMausBot sends no usage analytics and has no cloud ads, upsells or auto-updater. See [FORK.md](FORK.md).
+
 <div align="center">
 
 # OpenMausBot
