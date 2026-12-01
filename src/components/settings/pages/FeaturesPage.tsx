@@ -1,15 +1,19 @@
 import { useState } from "react";
+import { LOCAL_ONLY } from "../../../../shared/local-only";
 import type { LocaleKey } from "@/locales";
 import { t } from "@/lib/i18n";
 import { useFeature, type Feature } from "@/lib/use-feature";
 import { api, type ConfigStatus } from "@/state/store";
 import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { SettingRow, SettingsGroup, SettingsRows, Switch } from "../../SettingsPrimitives";
+import { useSettingsShell } from "../settings-shell";
 
 const COPY: Record<Feature, { title: LocaleKey; line: LocaleKey }> = {
   skillBurger: { title: "settings.features.skillBurger", line: "settings.features.skillBurgerLine" },
   threadTabs: { title: "settings.features.threadTabs", line: "settings.features.threadTabsLine" },
   suggestedReplies: { title: "settings.features.suggestedReplies", line: "settings.features.suggestedRepliesLine" },
+  skillsLibrary: { title: "settings.features.skillsLibrary", line: "settings.features.skillsLibraryLine" },
+  promotions: { title: "settings.features.promotions", line: "settings.features.promotionsLine" },
 };
 
 /** One switch kept in this place's config.json; shown once its server says it knows the switch. */
@@ -43,12 +47,17 @@ function FeatureRow({ name }: { name: Feature }) {
 }
 
 export function FeaturesPage() {
+  // The Skills section the library switch reveals is on the Bots page, which only Advanced lists.
+  const { ctx } = useSettingsShell();
   return (
     <SettingsGroup block="features">
       <SettingsRows>
         <FeatureRow name="skillBurger" />
         <FeatureRow name="threadTabs" />
         <FeatureRow name="suggestedReplies" />
+        {ctx.advanced && <FeatureRow name="skillsLibrary" />}
+        {/* Local-only: there are no offers or sponsored messages to switch on. */}
+        {!LOCAL_ONLY && <FeatureRow name="promotions" />}
       </SettingsRows>
     </SettingsGroup>
   );

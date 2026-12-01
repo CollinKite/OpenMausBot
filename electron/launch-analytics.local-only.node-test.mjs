@@ -13,7 +13,7 @@ function desktop() {
   const app = { getPath: () => dir, getVersion: () => "0.1.184", isPackaged: true };
   const session = { defaultSession: { fetch: async (url, init) => { sent.push({ url, init }); return { ok: true }; } } };
   // The switch is on: upstream would send every stage.
-  const prefs = { analytics: () => true };
+  const prefs = { analytics: () => true, analyticsId: () => "fork-test-install-id-0000" };
   return { app, session, prefs, sent, done: () => rmSync(dir, { recursive: true, force: true }) };
 }
 
@@ -40,8 +40,9 @@ test("a packaged launch with the switch on sends nothing", async () => {
 
 test("the inert launch analytics cannot be changed to send", () => {
   assert.equal(Object.isFrozen(NO_LAUNCH_ANALYTICS), true);
-  assert.deepEqual(Object.keys(NO_LAUNCH_ANALYTICS).sort(), ["crashed", "serverFailed", "stage"]);
+  assert.deepEqual(Object.keys(NO_LAUNCH_ANALYTICS).sort(), ["crashed", "installId", "serverFailed", "stage"]);
   assert.doesNotThrow(() => everyStage(NO_LAUNCH_ANALYTICS));
+  assert.equal(NO_LAUNCH_ANALYTICS.installId(), null, "no install id to send under");
 });
 
 test("with the flag off it is upstream's launch analytics again, so the gate is the only difference", async () => {
@@ -53,5 +54,6 @@ test("with the flag off it is upstream's launch analytics again, so the gate is 
     await new Promise((resolve) => setImmediate(resolve));
     assert.equal(f.sent.length, 1);
     assert.equal(f.sent[0].url, "https://us.i.posthog.com/i/v0/e/");
+    assert.equal(analytics.installId(), "fork-test-install-id-0000");
   } finally { f.done(); }
 });

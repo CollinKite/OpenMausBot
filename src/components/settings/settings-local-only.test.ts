@@ -62,7 +62,8 @@ describe("local-only Settings: the places bots cite", () => {
   it("keeps every row some place shows, General's other rows included", () => {
     const ids = places().map((place) => place.id);
     for (const id of ["page:general", "notifications", "language", "fallback-chain", "keys"]) expect(ids, id).toContain(id);
-    const kept = SETTINGS_INDEX.filter((entry) => entry.page !== "plan" && entry.id !== "analytics").length;
+    const hidden = new Set(["analytics", "promotions"]); // usage analytics, and upstream's Promotional messages switch
+    const kept = SETTINGS_INDEX.filter((entry) => entry.page !== "plan" && !hidden.has(entry.id)).length;
     expect(ids.filter((id) => SETTINGS_INDEX.some((entry) => entry.id === id))).toHaveLength(kept);
   });
 
