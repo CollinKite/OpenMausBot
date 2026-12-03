@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
 import { activeChain, createFallbackChain, fallbackTrigger, FallbackRuns, type FallbackChainDeps } from "./fallback-chain.ts";
 import { startupBackups } from "./automatic-recovery.ts";
 import { parseConfigPatch, parseStoredConfig } from "./config.ts";
@@ -107,5 +108,18 @@ describe("fallback chain walk", () => {
     }
     const h = harness();
     expect(await h.chain.turnFailed("bot", h.event, true)).toBe(false);
+  });
+});
+
+describe("server/index.ts wiring: Continue by itself waits for the Fallback models chain", () => {
+  // A settled failed turn sets up upstream's continue-after-limit only once the chain declined it, so a message a
+  // fallback model already answered is never run again when the limit resets.
+  const source = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
+  it("calls continueAfterLimit.turnStopped for a settled turn only from the chain's declined branch", () => {
+    const settled = source.match(/const continueLater = [^\n]*\n/)?.[0] ?? "";
+    expect(settled).toContain("continueAfterLimit.turnStopped(bot.id, event.threadId, facts)");
+    expect(source).toContain("void fallbackChain.turnFailed(bot.id, event, internal, Promise.all([settledAll, switched])).then((took) => { if (!took) { fallbackChain.turnEnded(bot.id, event.threadId); continueLater(); } });");
+    expect(source.match(/continueAfterLimit\.turnStopped\(bot\.id, event\.threadId/g), "no direct call besides continueLater").toHaveLength(1);
+    expect(source.match(/continueLater\(\)/g)).toHaveLength(1);
   });
 });

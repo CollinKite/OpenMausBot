@@ -8,7 +8,7 @@ import type { EffortLevel, ModelCatalog } from "../contracts.ts";
 import { EFFORT_LEVELS, isEffortLevel } from "../../shared/wire.ts";
 import { qualifiedModelLabel } from "../contracts.ts";
 import { killCliTree, spawnCli } from "../procs.ts";
-import { codexHome } from "./codex-identity.ts";
+import { codexHome, codexReadArgs } from "./codex-identity.ts";
 import { DAYBREAK_BLUE_SUFFIX, MODEL_ID, SEP, TIERED_ID, codexCyberOf, codexTierOf } from "./codex-tier.ts";
 import { unconfirmedModelCatalog } from "../startup-model-catalog.ts";
 import { codexLocalProviderArgs, mergeLocalInject } from "./local-inject.ts";
@@ -167,7 +167,7 @@ export function readCodexAppServerModelCatalog(
   timeoutMs = 8_000,
 ): Promise<ModelCatalog | null> {
   return new Promise((resolve) => {
-    const child = spawnCli(cli, ["app-server"], {
+    const child = spawnCli(cli, codexReadArgs(), {
       cwd: homedir(),
       env,
       stdio: ["pipe", "pipe", "pipe"],
