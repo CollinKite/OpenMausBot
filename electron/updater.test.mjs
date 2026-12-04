@@ -16,7 +16,10 @@ const CLOUD = "https://home-7f3k2.fly.dev";
 const OTHER = "https://bots.example.test";
 const OWN = "https://omb-c-a.fly.dev";
 
-const fixture = vi.hoisted(() => ({ autoUpdater: null, handlers: new Map(), home: "" }));
+const fixture = vi.hoisted(() => ({ autoUpdater: null, handlers: new Map(), home: "", localOnly: false }));
+
+// Upstream's updater behaviour runs with the fork's LOCAL_ONLY off; the fork's own cases at the end turn it on.
+vi.mock("./local-only.mjs", async (original) => ({ ...(await original()), get LOCAL_ONLY() { return fixture.localOnly; } }));
 
 vi.mock("electron", () => ({
   app: { isPackaged: true, getPath: () => fixture.home, getVersion: () => "1.0.0", hide: vi.fn() },
@@ -58,6 +61,7 @@ function mainRule() {
     app: { isPackaged: true, getPath: () => "/unused", getVersion: () => "1.0.0" }, process: { platform: "darwin", env: {} }, cloudTarget,
     path: { join: (...parts) => parts.join("/") }, os: { hostname: () => "mac" }, shell: {}, safeStorage: {},
     createCloudAccountStore: () => ({}), cloudEncryption: {}, cloudAccountStore: () => ({}), cloudSync: { accountChanged: () => {} }, accounts: { tell: () => {} }, rememberCloudHome: () => {}, rememberedCloudHome, computerSharing: null, updatesConsent: null, botLink,
+    get LOCAL_ONLY() { return fixture.localOnly; }, // the fork's flag, as main.mjs imports it
     sendUpdaterState: () => {}, refreshCloudMenus: () => {}, announceCloudReady: () => {}, installCloudPlanIpc: () => {}, slog: () => {},
     includedX: { onState: async () => {} }, includedPages: { onState: async () => {} }, cloudPower: { changed: () => {}, awaiting: () => false }, cloudLogins: { kick: () => {} },
     createCloudAccountClient: (options) => {
@@ -504,4 +508,25 @@ it("a server's page the window shows may ask for the app's own update: it learns
   expect(await ask(other.event)).toBe("installing");
   expect(confirmRestart).toHaveBeenLastCalledWith("2.0.0", OTHER);
   expect(autoUpdater.quitAndInstall).toHaveBeenCalledTimes(1);
+});
+
+it("the local-only fork never checks, downloads or installs an update, automatic updates on or off", async () => {
+  for (const automatic of [true, false]) {
+    fixture.localOnly = true;
+    try {
+      const rule = mainRule();
+      rule.show(page(LOCAL));
+      const { updater, autoUpdater } = await load(rule.pageAllowed);
+      updater.attachUpdaterWindow(rule.window);
+      updater.startUpdater(null, { autoUpdates: () => automatic, setAutoUpdates: vi.fn() });
+      await vi.advanceTimersByTimeAsync(15_000);
+      await vi.advanceTimersByTimeAsync(3 * 60 * 60 * 1000);
+      await settle();
+      expect(autoUpdater.checkForUpdates, `automatic ${automatic}`).not.toHaveBeenCalled();
+      expect(autoUpdater.downloadUpdate, `automatic ${automatic}`).not.toHaveBeenCalled();
+      expect(autoUpdater.quitAndInstall ?? vi.fn(), `automatic ${automatic}`).not.toHaveBeenCalled();
+    } finally {
+      fixture.localOnly = false;
+    }
+  }
 });
