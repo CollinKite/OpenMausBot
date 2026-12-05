@@ -93,7 +93,10 @@ describe("menu paths in our own text", () => {
   it("name only places Settings has, so a bot never sends the person to a menu that does not exist", () => {
     const invented = SCANNED.flatMap((dir) => [...sources(join(ROOT, dir))].flatMap((path) =>
       inventedPaths(readFileSync(path, "utf8")).map((found) => `${relative(ROOT, path)}: ${found}`)));
-    // Local-only fork: Plan & billing is not offered; these cloud-only messages are never reached here.
-    expect(invented.filter((line) => !/^(?:electron\/cloud-send-main\.mjs|server\/routes\/shared-computers\.ts): Settings → Plan & billing/.test(line))).toEqual([])
+    // Local-only fork: Plan & billing and Privacy are not offered. These cloud-only messages, and @devs feedback's "turn it
+    // back on in Settings → Privacy" replies (server.reports.off / offTheGrid; the fork never sends @devs feedback, see
+    // devs-reports.local-only.test.ts), are never reached here.
+    expect(invented.filter((line) => !/^(?:electron\/cloud-send-main\.mjs|server\/routes\/shared-computers\.ts): Settings → Plan & billing/.test(line)
+      && !line.startsWith("src/locales/en.json: Settings → Privacy]({link})."))).toEqual([])
   });
 });

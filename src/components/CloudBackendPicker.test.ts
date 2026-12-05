@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
+vi.mock("../../shared/local-only", () => ({ LOCAL_ONLY: false })); // upstream behaviour: the fork offers only a self-hosted VPS
 
 import en from "@/locales/en.json";
 

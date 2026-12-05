@@ -40,8 +40,9 @@ test("a packaged launch with the switch on sends nothing", async () => {
 
 test("the inert launch analytics cannot be changed to send", () => {
   assert.equal(Object.isFrozen(NO_LAUNCH_ANALYTICS), true);
-  assert.deepEqual(Object.keys(NO_LAUNCH_ANALYTICS).sort(), ["crashed", "installId", "serverFailed", "stage"]);
+  assert.deepEqual(Object.keys(NO_LAUNCH_ANALYTICS).sort(), ["crashed", "installId", "serverFailed", "settled", "stage"]);
   assert.doesNotThrow(() => everyStage(NO_LAUNCH_ANALYTICS));
+  assert.doesNotThrow(() => NO_LAUNCH_ANALYTICS.settled());
   assert.equal(NO_LAUNCH_ANALYTICS.installId(), null, "no install id to send under");
 });
 
@@ -50,6 +51,8 @@ test("with the flag off it is upstream's launch analytics again, so the gate is 
   try {
     const analytics = desktopLaunchAnalytics({ app: f.app, session: f.session, prefs: f.prefs, env: {}, localOnly: false });
     assert.notEqual(analytics, NO_LAUNCH_ANALYTICS);
+    // Every method upstream's launch analytics has, the inert one has too, so main.mjs never calls a missing one.
+    assert.deepEqual(Object.keys(NO_LAUNCH_ANALYTICS).sort(), Object.keys(analytics).sort());
     analytics.stage("started");
     await new Promise((resolve) => setImmediate(resolve));
     assert.equal(f.sent.length, 1);
