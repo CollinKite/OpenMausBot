@@ -2,6 +2,7 @@
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
+vi.mock("../../shared/local-only", () => ({ LOCAL_ONLY: false })); // upstream behaviour for the Plan & billing button
 import { setLocale } from "@/lib/i18n";
 import { RailFoot } from "./RailFoot";
 

@@ -41,9 +41,9 @@ describe("local-only Settings: no usage analytics", () => {
 
 describe("local-only Settings: the places bots cite", () => {
   const places = () => buildSettingsPlaces(en);
-  const hidden = ["page:plan", "plan", "together", "this-week", "analytics"];
+  const hidden = ["page:plan", "plan", "together", "this-week", "analytics", "page:privacy", "off-the-grid", "daily-checkin"];
 
-  it("leaves out Plan & billing and Usage analytics, in the built list and the written-out file", () => {
+  it("leaves out Plan & billing, Usage analytics and the Privacy page, in the built list and the written-out file", () => {
     for (const list of [places(), SETTINGS_PLACES]) {
       const ids = list.map((place) => place.id);
       for (const id of hidden) expect(ids, id).not.toContain(id);
@@ -62,7 +62,9 @@ describe("local-only Settings: the places bots cite", () => {
   it("keeps every row some place shows, General's other rows included", () => {
     const ids = places().map((place) => place.id);
     for (const id of ["page:general", "notifications", "language", "fallback-chain", "keys"]) expect(ids, id).toContain(id);
-    const hidden = new Set(["analytics", "promotions"]); // usage analytics, and upstream's Promotional messages switch
+    // Usage data, upstream's Promotional messages switch, and the Privacy page's Off the grid and Daily check-in (the fork
+    // is always Off the grid).
+    const hidden = new Set(["analytics", "promotions", "off-the-grid", "daily-checkin"]);
     const kept = SETTINGS_INDEX.filter((entry) => entry.page !== "plan" && !hidden.has(entry.id)).length;
     expect(ids.filter((id) => SETTINGS_INDEX.some((entry) => entry.id === id))).toHaveLength(kept);
   });

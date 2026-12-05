@@ -642,9 +642,10 @@ export function usePlanEntry(session: SessionState | null): PlanEntry | null {
   const dispatch = useStoreDispatch();
   const remote = window.ogb?.remoteClient?.active === true;
   const desktop = Boolean(window.ogb);
-  const snapshot = useCloudPlanSnapshot(usageBridge(cloudHome) ?? (remote ? undefined : window.ogb?.cloudPlan));
+  // Local-only: no Plan & billing entry, so nothing asks the cloud for the plan either.
+  const snapshot = useCloudPlanSnapshot(LOCAL_ONLY ? undefined : usageBridge(cloudHome) ?? (remote ? undefined : window.ogb?.cloudPlan));
   const summary = useAccountSummary();
-  const here = !remote && (desktop ? Boolean(window.ogb?.cloudAccount || (window.ogb?.cloudPlan && cloudHome))
+  const here = !LOCAL_ONLY && !remote && (desktop ? Boolean(window.ogb?.cloudAccount || (window.ogb?.cloudPlan && cloudHome))
     : cloudHome && !hasTeam && isOwnerOrAdmin(session));
   if (!here) return null;
   const percent = snapshot?.status === "paid" && snapshot.usage?.meters.length ? includedUsePercent(snapshot.usage) : null;

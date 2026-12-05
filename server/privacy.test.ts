@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+vi.mock("../shared/local-only.ts", () => ({ LOCAL_ONLY: false })); // upstream behaviour: the fork forces Off the grid (privacy.local-only.test.ts)
 
 import { privacyStatus } from "../shared/privacy.ts";
 import { boxEnvironment } from "./bot-box/env.ts";
