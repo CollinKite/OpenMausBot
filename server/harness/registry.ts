@@ -6,6 +6,7 @@ import { pinnedNpmVersion } from "../engine-versions.ts";
 import { withBotMemoryCap } from "../bot-memory-cap.ts";
 import { engineMemory as memoryGate, withEngineMemory } from "../engine-memory.ts";
 import { withEngineHomes } from "../engine-homes/engine-homes.ts";
+import { withOwnSignIns } from "../engine-homes/own-claude.ts";
 import { withLocalContext } from "../drivers/local-inject.ts";
 import { engineStatusFile, snapshotFrom } from "./engine-status-file.ts";
 import {
@@ -140,6 +141,11 @@ const LIVE_DISCOVERY_DRIVERS = new Set(["codex", "antigravityAgent"]);
 export const MODEL_REREAD_MS = 60 * 60_000;
 export const MODEL_PICKER_STALE_MS = 15 * 60_000;
 
+/** Engines this version no longer has: an instance saved with one stays listed, unavailable, saying what took its place. */
+const RETIRED_DRIVERS: Readonly<Record<string, { name: string; reason: string }>> = {
+  cursorAgent: { name: "Cursor", reason: "Cursor is now part of Grok Build. Set up Grok Build in Settings → AI, then choose it for this bot." },
+};
+
 export class ProviderRegistry {
   private modelsReadAt = new Map<InstanceId, number>();
   private rediscoveryTimer: ReturnType<typeof setInterval> | undefined;
@@ -263,10 +269,10 @@ export class ProviderRegistry {
         shadow: {
           instanceId,
           driverKind: entry.driver,
-          displayName: entry.displayName,
+          displayName: entry.displayName ?? RETIRED_DRIVERS[entry.driver]?.name,
           cli: cliOfRaw(entry.config),
           shadow: true,
-          reason: `unknown driver "${entry.driver}" — kept as configured, unavailable here`,
+          reason: RETIRED_DRIVERS[entry.driver]?.reason ?? `unknown driver "${entry.driver}" — kept as configured, unavailable here`,
         },
       };
     }
@@ -275,13 +281,13 @@ export class ProviderRegistry {
       // The RAW config: decodeConfig fills in the driver default, which would flag every instance as overridden.
       const rawCli = cliOfRaw(entry.config);
       if (rawCli) this.cliByInstance.set(instanceId, rawCli);
-      const live = withLocalContext(withUnaskedStops(withEngineHomes(withBotMemoryCap(withEngineMemory(withTurnScope(await driver.create({
+      const live = withLocalContext(withUnaskedStops(withOwnSignIns(withEngineHomes(withBotMemoryCap(withEngineMemory(withTurnScope(await driver.create({
         instanceId,
         displayName: entry.displayName ?? driver.metadata.displayName,
         environment: entry.environment ?? {},
         enabled: entry.enabled ?? true,
         config,
-      })))))));
+      }))))), { entry, config })));
       this.shareSnapshot(live);
       this.watchTurns(instanceId, live);
       return { instanceId, live: decorate ? decorate(live) : live };

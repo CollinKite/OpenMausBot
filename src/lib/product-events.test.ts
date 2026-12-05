@@ -78,6 +78,8 @@ describe("what reaches PostHog", () => {
     vi.doMock("posthog-js", () => ph.module());
     const analytics = await import("./analytics");
     const events = await import("./product-events");
+    analytics.serverPrivacyArrived(undefined);
+    analytics.analyticsOnboardingPassed();
     await analytics.initAnalytics();
     events.keySaved("boat", "computer_panel", "rejected");
     events.keyRemoved("anthropic", "settings");
@@ -94,6 +96,8 @@ describe("what reaches PostHog", () => {
     vi.doMock("posthog-js", () => ph.module());
     const analytics = await import("./analytics");
     const events = await import("./product-events");
+    analytics.serverPrivacyArrived(undefined);
+    analytics.analyticsOnboardingPassed();
     await analytics.initAnalytics();
     events.botCreated("template", "research");
     events.botCreated("template", "a role from a newer build");

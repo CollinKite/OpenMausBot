@@ -4,6 +4,9 @@ import { PLACE_SWATCHES, TALK_KEYS, type WindowPrefId } from "../../shared/app-s
 import { LOCAL_ONLY } from "../../shared/local-only.ts";
 import { personOnly, type SettingEntry, type WindowPref } from "./registry.ts";
 
+/** Local-only: the fork's Settings has no Privacy page, so its place is missing from the generated list. */
+const ANALYTICS_PLACE = "analytics" as unknown as Parameters<WindowPref>[3];
+
 const turn = (on: boolean, yes: string, no: string) => (on ? yes : no);
 
 /** `read` is the window's last report of its preferences. */
@@ -44,10 +47,12 @@ export function windowEntries(windowPref: WindowPref, read: (id: WindowPrefId) =
       "Show a system notification when a bot finishes or needs you", "Stop system notifications from bots"),
     flag("general.notificationFeed", "Notification feed", "Keep a feed of what bots did in the notifications panel.", "notifications", ["feed", "notification feed", "inbox"],
       "Keep a feed of bot updates", "Turn off the feed of bot updates"),
-    // Local-only: no usage analytics and no Privacy row in Settings, so bots have no switch to offer or place to name.
-    // "analytics" is a place only upstream lists, hence the cast.
-    ...(LOCAL_ONLY ? [] : [flag("general.analytics", "Usage analytics", "Send anonymous usage data to MausBot (PostHog) to improve the app.", "analytics" as unknown as Parameters<WindowPref>[3], ["analytics", "telemetry", "privacy", "tracking"],
-      "Send anonymous usage data from this app to MausBot's analytics (PostHog), off this computer", "Stop sending usage analytics")]),
+    // A privacy choice: a bot may turn it off, but only the person turns it on.
+    // Local-only: no usage data is ever shared and Settings has no Privacy page, so bots have no switch to offer or place to
+    // name. "analytics" is a place only upstream lists, hence ANALYTICS_PLACE.
+    ...(LOCAL_ONLY ? [] : [windowPref("general.analytics", "Share usage data and fetch website icons", "Anonymous usage data helps improve MausBot. Turning this off also turns off @devs feedback and loads no website icons.", ANALYTICS_PLACE,
+      ["analytics", "telemetry", "privacy", "tracking", "usage data", "website icons", "favicons", "@devs"], "false (turning it on is done by the person, in Settings)",
+      { says: () => "Stop sharing usage data: @devs feedback and website icons turn off too", refusal: (on: boolean) => (on ? personOnly("Turning on Share usage data and fetch website icons", ANALYTICS_PLACE) : null) })]),
     flag("general.openAtLogin", "Open at login", "Start MausBot when you log in to this computer (desktop app).", "startup", ["startup", "launch", "login", "open at login"],
       "Open MausBot when you log in", "Don't open MausBot at login"),
     windowPref("general.talkShortcut", "Talk shortcut", "A key held anywhere on this Mac to talk to MausBot (desktop app).", "talk", ["talk", "voice", "dictation", "microphone", "hotkey"],

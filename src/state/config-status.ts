@@ -1,6 +1,8 @@
 // What GET /api/config tells the app about the server and its settings (re-exported by store.tsx).
 import type { EffortLevel, LiveSettings } from "../../shared/wire";
 import type { ImageComplexity, ImageProvider } from "../../shared/image-generation";
+import type { MediaConnection } from "../../shared/media-connections";
+import type { VideoProvider } from "../../shared/video-generation";
 import type { FishSynthesis, FishTtsModel } from "../../shared/fish-voice";
 import type { ToolGroup } from "../../shared/tool-groups";
 import type { VoicePlaybackRate } from "../../shared/voice-playback";
@@ -22,10 +24,13 @@ export interface OpenAiCompatCustomHeadersSummary {
 
 /** GET /api/config — configured flags only; secrets are never echoed. */
 export interface ConfigStatus {
+  /** The privacy switches in force on this server; absent from older servers, where both are on. */
+  privacy?: import("../../shared/privacy").PrivacyStatus;
   /** The workspace's banner picture (GET /api/workspace/banner), by a version that changes with it; null without one. */
   workspaceBanner?: import("@/lib/place-banner").BannerSummary | null;
   xai?: SavedKey;
   mistral?: SavedKey;
+  minimax?: SavedKey;
   cerebras?: SavedKey;
   groq?: SavedKey;
   greenference?: SavedKey;
@@ -170,6 +175,8 @@ export interface ConfigStatus {
     primary?: ImageSlotStatus;
     fallback?: ImageSlotStatus | null;
     ready?: boolean;
+    /** No base chosen: each image's model is picked for it (Automatic). */
+    auto?: boolean;
     maxPerTurn?: number;
     complexity?: ImageComplexity;
     customUrl?: string;
@@ -179,7 +186,11 @@ export interface ConfigStatus {
     customKeyConfigured?: boolean;
     geminiConfigured?: boolean;
     openrouterConfigured?: boolean;
+    /** Which provider connections have a key: a media provider with none saved for itself uses its connection's. */
+    connections?: Record<MediaConnection, boolean>;
   };
+  /** Clips bots make with generate_video: ready-or-not and the limits, never the key. */
+  videoGen?: { provider: VideoProvider; model: string; ready: boolean; auto?: boolean; maxPerTurn: number; dailyUsd: number; connections?: Record<MediaConnection, boolean> };
   /** who's using the app — collected in onboarding, shown in the sidebar */
   profile?: { name: string; email: string; aboutMe?: string; avatarUrl?: string };
   /** Rules every bot follows, ahead of its department's context and its own instructions; sent to admins only. */
@@ -189,7 +200,7 @@ export interface ConfigStatus {
   /** What a paired phone calls this computer; "" uses the default. */
   computerName?: string;
   /** Opt-in flags. Absent means off. */
-  features?: { skillAuthoring: boolean; skillReview?: boolean; skillReviewSteps?: number; showToolCalls?: boolean; browser?: boolean; sharedComputers?: boolean; claudeUserMcp?: boolean; continueAfterLimit?: boolean; skillsLibrary?: boolean; shareLearnedSkills?: "off" | "ask" | "auto"; roomMemoryCapture?: boolean; savedSteps?: boolean; savedStepsHere?: boolean; usbPhoneTakeover?: boolean; skillBurger?: boolean; threadTabs?: boolean; roomFeed?: boolean; roomFeedSince?: number; suggestedReplies?: boolean; promotions?: boolean };
+  features?: { skillAuthoring: boolean; skillReview?: boolean; skillReviewSteps?: number; showToolCalls?: boolean; browser?: boolean; sharedComputers?: boolean; claudeUserMcp?: boolean; continueAfterLimit?: boolean; skillsLibrary?: boolean; shareLearnedSkills?: "off" | "ask" | "auto"; roomMemoryCapture?: boolean; savedSteps?: boolean; savedStepsHere?: boolean; usbPhoneTakeover?: boolean; skillBurger?: boolean; threadTabs?: boolean; roomFeed?: boolean; roomFeedSince?: number; suggestedReplies?: boolean; promotions?: boolean; allPlaces?: boolean };
   /** First-run progress: whether the welcome tour was finished and which
    * one-time hints were dismissed. Server-owned so it follows the workspace. */
   onboarding?: OnboardingStatus;
@@ -204,6 +215,9 @@ export interface ConfigStatus {
   /** This server is an OMB Cloud home: it offers no "this computer" and no
    * Local VM (server/cloud-home.ts). Absent everywhere else. */
   cloudHome?: boolean;
+  /** A server of one person's own that can lend a routine their computer, when they tick it on the routine. Absent
+   * everywhere else. */
+  routineLending?: boolean;
   /** A Team Cloud: the team this server is the home of, and the Plan page (MausBot Cloud) where its people and plan
    * are managed. Absent everywhere else. */
   team?: { id: string; name: string; cloudPage?: string };

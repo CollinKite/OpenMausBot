@@ -1,4 +1,5 @@
-// Local-only fork: the Settings window shows no Usage analytics switch and no Privacy section. Uses the real LOCAL_ONLY
+// Local-only fork: the Settings window shows no Privacy page, section or switch (usage data, Off the grid, daily
+// check-in): the fork is always Off the grid. Uses the real LOCAL_ONLY
 // flag (no mock); SettingsWindow.test.ts covers upstream's window with the flag off.
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -49,12 +50,22 @@ describe("local-only Settings window: no usage analytics", () => {
         const html = render(section, advanced);
         expect(html).toContain(`data-settings-page-open="${section}"`);
         expect(html).not.toContain('data-settings-block="privacy"');
-        expect(html).not.toContain(t("settings.analytics.title"));
-        expect(html).not.toContain(t("settings.simple.analytics"));
+        for (const key of ["settings.privacy.usageData.title", "settings.privacy.offTheGrid.title", "settings.privacy.checkin.title"] as const) {
+          expect(html).not.toContain(t(key));
+        }
+        expect(html).not.toContain('data-settings-page="privacy"');
         expect(html).not.toContain("docs/analytics.md");
       });
     }
   }
+
+  it("opening the Privacy page directly shows none of its switches", () => {
+    const html = render("privacy" as AppSettingsSection, true);
+    expect(html).not.toContain('data-settings-page-open="privacy"');
+    for (const key of ["settings.privacy.usageData.title", "settings.privacy.offTheGrid.title", "settings.privacy.checkin.title"] as const) {
+      expect(html).not.toContain(t(key));
+    }
+  });
 
   it("still shows General's other sections", () => {
     expect(render("general", true)).toContain('data-settings-block="notifications"');

@@ -14,6 +14,9 @@ describe("a tailnet share's configuration", () => {
     expect(readTailnetShare({ name: NAME, addresses: ["100.101.102.103", "::ffff:100.101.102.103", "fd7a:115c:a1e0::1"] }))
       .toEqual({ name: NAME, addresses: ["100.101.102.103", "fd7a:115c:a1e0::1"] });
     expect(readTailnetShare({ name: NAME })).toEqual({ name: NAME, addresses: "interface" });
+    expect(readTailnetShare({ name: NAME, served: `https://${NAME}:8443`, addresses: "interface" })).toEqual({ name: NAME, served: `https://${NAME}:8443`, addresses: "interface" });
+    expect(readTailnetShare({ name: NAME, served: `https://${NAME}`, addresses: "interface" })).toEqual({ name: NAME, served: `https://${NAME}` });
+    expect(readTailnetShare({ name: NAME, served: `https://${NAME}:8443`, addresses: ["100.101.102.103"] })).toEqual({ name: NAME, served: `https://${NAME}:8443` });
   });
 
   it("fails closed on anything else: other names, other origins, wildcard or loopback addresses", () => {
@@ -23,6 +26,15 @@ describe("a tailnet share's configuration", () => {
       { name: NAME, addresses: ["127.0.0.1"] }, { name: NAME, addresses: ["macmini.local"] }, { name: NAME, addresses: [] },
       { name: NAME, addresses: ["::0"] }, { name: NAME, addresses: ["0::"] }, { name: NAME, addresses: ["0:0::0"] }, { name: NAME, addresses: ["192.168.1.20"] }, { name: NAME, addresses: ["fd00::1"] },
     ]) expect(readTailnetShare(input), JSON.stringify(input)).toBeNull();
+  });
+
+  it("accepts a Headscale / custom MagicDNS suffix only when explicitly opted in", () => {
+    expect(readTailnetShare({ name: "mini.example.internal" })).toBeNull();
+    expect(readTailnetShare({ name: "mini.example.internal" }, undefined, { allowCustomDomain: true }))
+      .toEqual({ name: "mini.example.internal", addresses: "interface", customDomain: true });
+    expect(tailnetShareFromEnv({ OMB_TAILNET_NAME: "mini.example.internal" })).toBeNull();
+    expect(tailnetShareFromEnv({ OMB_TAILNET_NAME: "mini.example.internal", OMB_TAILNET_CUSTOM_DOMAIN: "1" }))
+      .toEqual({ name: "mini.example.internal", addresses: "interface", customDomain: true });
   });
 
   it("takes a test rig's stand-in address only when named exactly", () => {
@@ -135,6 +147,19 @@ describe("the listeners", () => {
     expect(share.state()).toEqual({ origin: null, listening: [], error: "Tailscale's interface has no address on this computer" });
     await share.apply({ name: NAME, served: `https://${NAME}` });
     expect(share.state()).toEqual({ origin: `https://${NAME}`, listening: [], error: null });
+  });
+
+  it("a share served on another port than 443 also listens on the tailnet; one on 443 binds nothing", async () => {
+    const port = await freePortBlock([0]);
+    share = createTailnetShare({ port, handle: async (_req, res) => { res.end("handled"); }, attach: () => {} });
+    await share.start();
+    const served = `https://${NAME}:8443`;
+    await share.apply({ name: NAME, served, addresses: ["127.0.0.1"] });
+    expect(share.state()).toEqual({ origin: served, listening: ["127.0.0.1"], error: null });
+    expect(await ask(port, `${NAME}:${port}`)).toEqual({ status: 200, body: "handled" });
+    await share.apply(readTailnetShare({ name: NAME, served: `https://${NAME}`, addresses: "interface" }));
+    expect(share.state()).toEqual({ origin: `https://${NAME}`, listening: [], error: null });
+    await expect(ask(port, `${NAME}:${port}`)).rejects.toThrow();
   });
 
   it("answers the desktop app's message with the state it applied, and ignores other messages", async () => {
