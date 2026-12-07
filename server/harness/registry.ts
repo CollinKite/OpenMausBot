@@ -138,8 +138,11 @@ type SharedRead = { generation: number; settledAt?: number; read: Promise<Provid
 /** Engines that rebuild their model list from the manifest without starting a CLI, so a downloaded change applies at once. */
 const MANIFEST_REBUILT_DRIVERS = new Set(["claudeAgent", "grokAgent", "kimiAgent"]);
 
-/** Engines whose model list the provider adds to without an app release: read again on a timer and when the picker opens. */
-const LIVE_DISCOVERY_DRIVERS = new Set(["codex", "antigravityAgent"]);
+/** Engines whose model list the provider adds to without an app release: read again on the hourly timer. */
+const LIVE_DISCOVERY_DRIVERS: ReadonlySet<string> = new Set(["codex", "antigravityAgent"]);
+/** Of those, the ones also read again when the engine list opens. Antigravity is left to the timer: each read starts its
+ * ~1 GB runtime, and the engine list may start it once per signed-in account however often the list is read. */
+export const PICKER_DISCOVERY_DRIVERS: ReadonlySet<string> = new Set(["codex"]);
 export const MODEL_REREAD_MS = 60 * 60_000;
 export const MODEL_PICKER_STALE_MS = 15 * 60_000;
 
@@ -224,18 +227,30 @@ export class ProviderRegistry {
     }
   }
 
-  /** Reads again, in the background, each live-discovery engine's list older than maxAgeMs. A failed read keeps the list. */
-  refreshStaleModels(maxAgeMs: number = MODEL_PICKER_STALE_MS, now: number = Date.now()): void {
+  /** Reads again, in the background, the list of each engine of `drivers` that is signed in and older than maxAgeMs. A
+   * failed read keeps the list. A signed-out engine is never read: it has no account's list to give, and a model read of
+   * the native Antigravity CLI would count as its sign-in. */
+  refreshStaleModels(maxAgeMs: number = MODEL_PICKER_STALE_MS, now: number = Date.now(), drivers: ReadonlySet<string> = LIVE_DISCOVERY_DRIVERS): void {
     for (const instance of this.instances()) {
-      if (!LIVE_DISCOVERY_DRIVERS.has(instance.driverKind)) continue;
+      if (!drivers.has(instance.driverKind) || !this.knownSignedIn(instance.instanceId)) continue;
       const read = this.modelsReadAt.get(instance.instanceId);
       if (read !== undefined && now - read < maxAgeMs) continue;
       this.modelsReadAt.set(instance.instanceId, now);
-      void (async () => {
-        try { await (instance.refreshModelsKeepingList ?? instance.refreshModels)?.(); } catch {}
-        this.forgetSnapshots();
-      })();
+      // The engine list shows instance.models as they are now. No status is forgotten: that would probe every engine's
+      // CLI again and drop the last run's statuses a turn falls back on before the start-up read reaches its engine.
+      void Promise.resolve((instance.refreshModelsKeepingList ?? instance.refreshModels)?.()).catch(() => {});
     }
+  }
+
+  /** The engine list was opened: reads again the lists that are cheap to read and 15 minutes old. */
+  refreshModelsOnOpen(now: number = Date.now()): void {
+    this.refreshStaleModels(MODEL_PICKER_STALE_MS, now, PICKER_DISCOVERY_DRIVERS);
+  }
+
+  /** The last status read, or the last run's, found this engine available and signed in. */
+  private knownSignedIn(instanceId: InstanceId): boolean {
+    const snapshot = this.lastSnapshots.get(instanceId) ?? this.seeds.get(instanceId);
+    return snapshot?.state === "available" && snapshot.authenticated === true;
   }
 
   async load(configs: InstanceConfigMap, decorate?: (instance: ProviderInstance) => ProviderInstance) {

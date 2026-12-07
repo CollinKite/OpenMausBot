@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { TOOL_LIST as BROWSER_TOOLS } from "../browser/tools.ts";
 import { CLOUD_COMPUTER_TOOLS } from "../cloud-computer-tools.ts";
@@ -26,6 +26,9 @@ import { sessionToolShares, withSessionToolShares } from "./own-mcp-session-budg
 import { UNKNOWN_LIST_RESERVE } from "./session-tool-budget.ts";
 import { TOOL_LIST_SHARE_ENV } from "../tool-list-share.ts";
 import { acpMcpServers, type AcpMcpServer } from "./turn-mcp.ts";
+
+// Upstream behaviour: the full catalog, report_bug included. The fork's own checks are in *.local-only.test.ts.
+vi.mock("../../shared/local-only.ts", () => ({ LOCAL_ONLY: false }));
 
 const GOLDEN = join(dirname(fileURLToPath(import.meta.url)), "agents-catalog-goldens", "antigravity-cli.tools-list.json");
 const UPDATE = process.env.UPDATE_AGENTS_CATALOG_GOLDENS === "1";

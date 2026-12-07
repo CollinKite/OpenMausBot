@@ -9,6 +9,8 @@ import type { ServerStatus } from "../../electron/server-status.mjs";
 
 const store = vi.hoisted(() => ({ instances: [] as Array<{ displayName: string; driverKind: string; snapshot: { state: string; freeFallback?: boolean } }> }));
 vi.mock("@/state/store-select", () => ({ useStoreSelector: (select: (state: unknown) => unknown) => select(store) }));
+// Upstream behaviour: Move to My Cloud is offered. The fork, which never offers it, is MoveToMyCloud.local-only.dom.test.ts.
+vi.mock("../../shared/local-only", () => ({ LOCAL_ONLY: false }));
 
 import { resetPlacesTogetherForTest } from "@/lib/places-together";
 import type { Bot } from "@/state/store";
