@@ -7241,6 +7241,8 @@
   "settings.glance.appsConnected": "Подключено: {count}",
   "settings.glance.appsNone": "Пока нет",
   "settings.recovery.short": "Если провайдер не запустится, один раз пробуется запасной.",
+  "settings.fallback.title": "Запасные модели",
+  "server.fallback.answered": "Сбой {from} — ответила модель {to}",
   "decider.introShort": "Небольшие быстрые модели, которые сортируют и читают для ваших ботов.",
   "decider.provider.title": "Провайдер",
   "decider.status.notSetUpShort": "Не настроено",

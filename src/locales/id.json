@@ -11875,6 +11875,8 @@
   "settings.glance.appsConnected": "{count} terhubung",
   "settings.glance.appsNone": "Belum ada",
   "settings.recovery.short": "Jika penyedia gagal sebelum mulai, coba penyedia cadangan satu kali.",
+  "settings.fallback.title": "Model pengganti",
+  "server.fallback.answered": "{from} gagal — dijawab oleh {to}",
   "decider.introShort": "Model kecil dan cepat yang memilah dan membaca berbagai hal untuk bot Anda.",
   "decider.provider.title": "Penyedia",
   "decider.status.notSetUpShort": "Belum disiapkan",

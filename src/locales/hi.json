@@ -3879,6 +3879,8 @@
   "vm.vps.needsAlias": "अपना VPS इस्तेमाल करने के लिए उसका SSH उपनाम AI › दूसरी सेवाएँ में जोड़ें।",
   "vm.vps.notConfigured": "अभी कोई VPS सेट नहीं है। उसका SSH उपनाम AI › दूसरी सेवाएँ में जोड़ें।",
   "settings.recovery.required": "इसे चालू करने के लिए बैकअप प्रोवाइडर और मॉडल चुनें।",
+  "settings.fallback.title": "फ़ॉलबैक मॉडल",
+  "server.fallback.answered": "{from} विफल रहा — {to} ने जवाब दिया",
   "imageGen.key.label": "कुंजी",
   "settings.import.lookFailed": "आपके AI ऐप्स देखे नहीं जा सके।",
   "settings.import.bringFailed": "उन्हें लाया नहीं जा सका।",

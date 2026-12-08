@@ -12000,6 +12000,8 @@
   "settings.glance.appsConnected": "{count} 件接続済み",
   "settings.glance.appsNone": "まだありません",
   "settings.recovery.short": "プロバイダーが開始前に失敗した場合、予備を一度試します。",
+  "settings.fallback.title": "フォールバックモデル",
+  "server.fallback.answered": "{from} が失敗したため、{to} が回答しました",
   "decider.introShort": "ボットのために物事を仕分けて読む、小さく速いモデル。",
   "decider.provider.title": "プロバイダー",
   "decider.status.notSetUpShort": "未設定",

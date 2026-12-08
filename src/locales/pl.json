@@ -7180,6 +7180,8 @@
   "settings.glance.appsConnected": "Połączone: {count}",
   "settings.glance.appsNone": "Jeszcze brak",
   "settings.recovery.short": "Jeśli dostawca zawiedzie przed startem, raz próbuje zapasowego.",
+  "settings.fallback.title": "Modele awaryjne",
+  "server.fallback.answered": "{from} zawiódł — odpowiedział {to}",
   "decider.introShort": "Małe, szybkie modele, które sortują i czytają rzeczy dla Twoich botów.",
   "decider.provider.title": "Dostawca",
   "decider.status.notSetUpShort": "Nie skonfigurowano",

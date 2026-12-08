@@ -11703,6 +11703,8 @@
   "settings.glance.appsConnected": "เชื่อมต่อแล้ว {count} รายการ",
   "settings.glance.appsNone": "ยังไม่มี",
   "settings.recovery.short": "หากผู้ให้บริการล้มเหลวก่อนเริ่ม ให้ลองโมเดลสำรองหนึ่งครั้ง",
+  "settings.fallback.title": "โมเดลทดแทน",
+  "server.fallback.answered": "{from} ล้มเหลว — {to} ตอบแทน",
   "decider.introShort": "โมเดลขนาดเล็กและรวดเร็วที่ช่วยจัดประเภทและอ่านข้อมูลให้บอท",
   "decider.provider.title": "ผู้ให้บริการ",
   "decider.status.notSetUpShort": "ยังไม่ได้ตั้งค่า",

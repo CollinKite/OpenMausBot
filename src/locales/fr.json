@@ -4021,6 +4021,8 @@
   "vm.vps.needsAlias": "Pour utiliser votre propre VPS, ajoutez son alias SSH dans IA › Autres services.",
   "vm.vps.notConfigured": "Aucun VPS configuré. Ajoutez son alias SSH dans IA › Autres services.",
   "settings.recovery.required": "Choisissez un fournisseur et un modèle de secours pour l'activer.",
+  "settings.fallback.title": "Modèles de secours",
+  "server.fallback.answered": "{from} a échoué — {to} a répondu",
   "imageGen.key.label": "Clé",
   "settings.import.lookFailed": "Impossible de lire vos apps d'IA.",
   "settings.import.bringFailed": "Impossible de les importer.",

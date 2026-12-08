@@ -10437,6 +10437,8 @@
   "settings.glance.appsConnected": "已連接 {count} 個",
   "settings.glance.appsNone": "尚無",
   "settings.recovery.short": "如果供應商在開始前失敗，會嘗試一次備用。",
+  "settings.fallback.title": "後備模型",
+  "server.fallback.answered": "{from} 失敗，改由 {to} 回答",
   "decider.introShort": "為你的機器人整理和讀取資訊的小而快的模型。",
   "decider.provider.title": "供應商",
   "decider.status.notSetUpShort": "未設定",

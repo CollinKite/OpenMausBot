@@ -11695,6 +11695,8 @@
   "settings.glance.appsConnected": "{count} collegate",
   "settings.glance.appsNone": "Nessuna per ora",
   "settings.recovery.short": "Se un provider non parte, si prova una volta con uno di riserva.",
+  "settings.fallback.title": "Modelli alternativi",
+  "server.fallback.answered": "{from} non è riuscito — ha risposto {to}",
   "decider.introShort": "Modelli piccoli e veloci che ordinano e leggono per i tuoi bot.",
   "decider.provider.title": "Provider",
   "decider.status.notSetUpShort": "Non configurato",

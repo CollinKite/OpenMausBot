@@ -11671,6 +11671,8 @@
   "settings.glance.appsConnected": "已连接 {count} 个",
   "settings.glance.appsNone": "暂无",
   "settings.recovery.short": "如果提供方在开始前失败，会尝试一次备用。",
+  "settings.fallback.title": "后备模型",
+  "server.fallback.answered": "{from} 失败，改由 {to} 回答",
   "decider.introShort": "为你的机器人整理和读取信息的小而快的模型。",
   "decider.provider.title": "提供方",
   "decider.status.notSetUpShort": "未设置",

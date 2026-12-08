@@ -4297,6 +4297,8 @@
   "vm.vps.needsAlias": "Щоб використовувати свій VPS, додайте його SSH-псевдонім у ШІ › Інші сервіси.",
   "vm.vps.notConfigured": "VPS ще не налаштовано. Додайте його SSH-псевдонім у ШІ › Інші сервіси.",
   "settings.recovery.required": "Виберіть резервного постачальника й модель, щоб увімкнути це.",
+  "settings.fallback.title": "Запасні моделі",
+  "server.fallback.answered": "Збій {from} — відповіла модель {to}",
   "imageGen.key.label": "Ключ",
   "settings.import.lookFailed": "Не вдалося переглянути ваші AI-застосунки.",
   "settings.import.bringFailed": "Не вдалося перенести.",

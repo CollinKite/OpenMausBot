@@ -4,6 +4,7 @@
 import { classifyError } from "./drivers/retry.ts";
 import type { ModelSelection } from "./contracts.ts";
 import { ownRequest, type QuotaRequest, type SettledTurn } from "./quota-switch.ts";
+import { conversationLanguage, serverLine } from "./server-lines.ts";
 
 export interface FallbackChainConfig { enabled: boolean; chain: ModelSelection[] }
 
@@ -144,7 +145,8 @@ export function createFallbackChain(deps: FallbackChainDeps): FallbackChain {
         const checked = deps.refusal(botId, threadId, from, entry);
         if ("error" in checked) { deps.runs.skip(run, entry); continue; }
         deps.runs.moved(run, checked.selection);
-        deps.notice(threadId, `recovery: ${deps.name(from)} failed — answered with ${deps.name(checked.selection)}`);
+        const answered = serverLine(conversationLanguage(threadId), "server.fallback.answered", { from: deps.name(from), to: deps.name(checked.selection) });
+        deps.notice(threadId, `recovery: ${answered}`);
         try {
           await deps.moveAndResend(botId, threadId, from, checked.selection, request);
           return true;

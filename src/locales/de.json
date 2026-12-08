@@ -4348,6 +4348,8 @@
   "vm.vps.needsAlias": "Um deinen eigenen VPS zu nutzen, füge seinen SSH-Alias unter KI › Weitere Dienste hinzu.",
   "vm.vps.notConfigured": "Noch kein VPS eingerichtet. Füge seinen SSH-Alias unter KI › Weitere Dienste hinzu.",
   "settings.recovery.required": "Wähle einen Ersatzanbieter und ein Modell, um das einzuschalten.",
+  "settings.fallback.title": "Ersatzmodelle",
+  "server.fallback.answered": "{from} ist fehlgeschlagen – {to} hat geantwortet",
   "imageGen.key.label": "Schlüssel",
   "settings.import.lookFailed": "Deine KI-Apps konnten nicht gelesen werden.",
   "settings.import.bringFailed": "Konnte sie nicht übernehmen.",

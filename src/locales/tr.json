@@ -5982,6 +5982,8 @@
   "settings.glance.appsConnected": "{count} bağlı",
   "settings.glance.appsNone": "Henüz yok",
   "settings.recovery.short": "Bir sağlayıcı başlamadan hata verirse bir kez yedeği dener.",
+  "settings.fallback.title": "Alternatif modeller",
+  "server.fallback.answered": "{from} başarısız oldu — {to} yanıtladı",
   "decider.introShort": "Botların için bir şeyleri sıralayan ve okuyan küçük, hızlı modeller.",
   "decider.provider.title": "Sağlayıcı",
   "decider.status.notSetUpShort": "Kurulmadı",

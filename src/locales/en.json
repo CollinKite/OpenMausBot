@@ -3461,6 +3461,7 @@
   "settings.fallback.full": "A chain holds up to {max} models.",
   "settings.fallback.incomplete": "Choose a provider and model for every row to save.",
   "settings.fallback.error": "Could not save fallback models. Please try again.",
+  "server.fallback.answered": "{from} failed — answered with {to}",
   "settings.keepWarm.title": "Keep prompt cache warm",
   "settings.teammateSkills.title": "Lead bot can change teammates' skills",
   "settings.teammateSkills.line": "When the lead bot (Chief of Staff) turns its teammates' skills on or off. Ask me first shows you a card every time.",
