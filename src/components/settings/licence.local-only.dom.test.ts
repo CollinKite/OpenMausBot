@@ -4,7 +4,7 @@
 // LicenceCard.dom.test.ts covers upstream's card and banner themselves.
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { setLocale, t } from "@/lib/i18n";
 import type { AppSettingsSection } from "@/state/store";
 import { LOCAL_ONLY } from "../../../shared/local-only";
@@ -41,6 +41,10 @@ vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => true }));
 vi.mock("../DesktopCapabilities", () => ({ useDesktopCapabilities: () => ({ capabilities: { host: { platform: "darwin" } } }), windowFramed: () => false }));
 
 import { SettingsModal } from "../SettingsModal";
+import { preloadSettingsPages } from "./pages/SettingsPageBody";
+
+// Settings pages load lazily: without this a page can still be its loading cards and a "not shown" check proves nothing.
+beforeAll(() => preloadSettingsPages());
 
 const pending = { state: () => new Promise(() => {}) };
 let host: HTMLDivElement;
@@ -68,6 +72,7 @@ const open = async (section: AppSettingsSection, advanced: boolean) => {
   fixture.advanced = advanced;
   act(() => root.render(createElement(SettingsModal)));
   for (let round = 0; round < 3; round += 1) await act(async () => {});
+  expect(document.querySelector("[data-settings-skeleton]"), `${section} drew its loading cards, not the page`).toBeNull();
   return document.body.innerHTML;
 };
 

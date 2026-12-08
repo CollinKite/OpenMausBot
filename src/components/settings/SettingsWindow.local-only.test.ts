@@ -3,7 +3,7 @@
 // flag (no mock); SettingsWindow.test.ts covers upstream's window with the flag off.
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { setLocale, t } from "@/lib/i18n";
 import type { AppSettingsSection } from "@/state/store";
 import { LOCAL_ONLY } from "../../../shared/local-only";
@@ -19,6 +19,10 @@ vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => true }));
 vi.mock("../DesktopCapabilities", () => ({ useDesktopCapabilities: () => ({ capabilities: { host: { platform: "darwin" } } }), windowFramed: () => false }));
 
 import { SettingsModal } from "../SettingsModal";
+import { preloadSettingsPages } from "./pages/SettingsPageBody";
+
+// Settings pages load lazily: without this every page renders its loading cards and a "not shown" check proves nothing.
+beforeAll(() => preloadSettingsPages());
 
 const pending = { state: () => new Promise(() => {}) };
 
@@ -36,7 +40,9 @@ afterEach(() => { vi.unstubAllGlobals(); setLocale("en"); });
 const render = (section: AppSettingsSection, advanced: boolean) => {
   fixture.section = section;
   fixture.advanced = advanced;
-  return renderToStaticMarkup(createElement(SettingsModal));
+  const html = renderToStaticMarkup(createElement(SettingsModal));
+  expect(html, `${section} drew its loading cards, not the page`).not.toContain("data-settings-skeleton");
+  return html;
 };
 
 describe("local-only Settings window: no usage analytics", () => {
@@ -69,5 +75,23 @@ describe("local-only Settings window: no usage analytics", () => {
 
   it("still shows General's other sections", () => {
     expect(render("general", true)).toContain('data-settings-block="notifications"');
+  });
+});
+
+// Fork feature: Settings → AI → Fallback models, an Advanced-only section on the AI page (AiPage.tsx).
+describe("Fallback models on the AI page", () => {
+  it("Advanced shows the Fallback models section after Backup model", () => {
+    const html = render("ai", true);
+    expect(html).toContain('data-settings-page-open="ai"');
+    const backup = html.indexOf('data-settings-block="backup-model"'), chain = html.indexOf('data-settings-block="fallback-chain"');
+    expect(backup).toBeGreaterThan(-1);
+    expect(chain).toBeGreaterThan(backup);
+    expect(html).toContain(t("settings.fallback.title"));
+  });
+
+  it("Simple has no Fallback models section", () => {
+    const html = render("ai", false);
+    expect(html).toContain('data-settings-page-open="ai"');
+    expect(html).not.toContain('data-settings-block="fallback-chain"');
   });
 });

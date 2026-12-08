@@ -23,6 +23,8 @@ vi.mock("./DesktopCapabilities", async (original) => ({
 vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
 vi.mock("@/lib/cloud-guest", () => ({ useCanWriteIn: () => true }));
 vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => true }));
+// Upstream behaviour: My Cloud is offered. The fork, which never offers it, is MoveToMenu.local-only.dom.test.ts.
+vi.mock("../../shared/local-only", () => ({ LOCAL_ONLY: false }));
 
 const { Sidebar } = await import("./Sidebar");
 const { BotEditorStore, initialState } = await import("@/state/store");
