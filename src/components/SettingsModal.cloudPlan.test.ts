@@ -1,9 +1,12 @@
 vi.mock("../../shared/local-only", () => ({ LOCAL_ONLY: false })); // upstream behaviour for the cloud plan page
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AppSettingsSection } from "@/state/store";
 import { SettingsModal } from "./SettingsModal";
+import { preloadSettingsPage } from "./settings/pages/SettingsPageBody";
+
+beforeAll(() => preloadSettingsPage("plan"));
 
 const fixture = vi.hoisted(() => ({ section: "cloudAccount" as AppSettingsSection, config: undefined as { cloudHome?: boolean } | undefined, advanced: false }));
 vi.mock("@/lib/interface-mode", () => ({ useAdvancedMode: () => fixture.advanced, setAdvancedMode: vi.fn() }));
