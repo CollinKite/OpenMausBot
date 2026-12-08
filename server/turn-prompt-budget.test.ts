@@ -1,7 +1,8 @@
 // Pins the bytes of OpenMausBot's own prompt text a turn carries: the fixed sections of a bot's system prompt, what a
 // Claude turn appends with --append-system-prompt-file, and what a Codex turn sets as developer instructions. Each may
 // move at most 2% either way (lower a number to lock in a win); a bigger change moves its baseline by hand.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+vi.mock("../shared/local-only.ts", () => ({ LOCAL_ONLY: false })); // upstream baselines; the fork trims cloud text (meetings/prompt.local-only.test.ts)
 import { chiefOfStaffSystemPrompt } from "./chief-of-staff.ts";
 import { codexDeveloperInstructions, syncCodexInstructions } from "./drivers/codex-instructions.ts";
 import { volatileContextNote, withVolatileNote } from "./drivers/prompt-split.ts";

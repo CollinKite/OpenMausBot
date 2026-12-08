@@ -5,11 +5,14 @@ import { join } from "node:path";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
 import { request } from "../scripts/mcp-server.ts";
+import { LOCAL_ONLY } from "../shared/local-only.ts";
 
 // A check before done brief quotes the answer it checks. An answer that drafts an "@devs ..." line for the person
 // must not send a report from the checker's thread: only what the person types does.
 
-it("never sends a report for an @devs draft quoted in a check before done brief; the person's own @devs still goes", async () => {
+// Local-only fork: @devs reports are off, so nothing is sent at all; devs-reports.local-only.e2e.test.ts proves it on the
+// same fixture server, which is its own process, so a mock cannot reach it.
+it.skipIf(LOCAL_ONLY)("never sends a report for an @devs draft quoted in a check before done brief; the person's own @devs still goes", async () => {
   const received: Array<Record<string, string>> = [];
   const endpoint = createServer((incoming, response) => {
     const chunks: Buffer[] = [];
