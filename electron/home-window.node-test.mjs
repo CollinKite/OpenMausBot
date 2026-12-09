@@ -524,8 +524,7 @@ function pageIpc(overrides = {}) {
   localOrigin.setLocalOrigin(LOCAL);
   const account = { status: "connected", account: { id: "a1", email: "person@example.test" }, deviceId: "d1",
     entitlement: { plan: "pro", tier: "max", status: "active", expiresAt: 1, version: 1 }, machine: { status: "ready", origin: CLOUD } };
-  const context = vm.createContext({
-    LOCAL_ONLY: false, // the fork flag: these tests cover the upstream cloud behavior
+  const context = vm.createContext({ LOCAL_ONLY: false, // the fork flag: these tests cover the upstream cloud behavior
     ipcMain: { handle: (channel, handler) => handlers.set(channel, handler), on: () => {} },
     senderIsLocal: localOrigin.isLocalSender, workspaceSenderAllowed: environments.workspaceSenderAllowed, cloudPageSenderAllowed, otherOwnClouds,
     activeEnvironment: environments.activeEnvironment, rendererOrigin: () => LOCAL, desktopRemoteAccess: false,
