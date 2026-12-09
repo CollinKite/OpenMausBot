@@ -62,4 +62,15 @@ describe("local-only: no promotions", () => {
     expect(forced![1]).toContain("[MODELGO_CARD_NOTICE]: false");
     expect(source).toMatch(/nextNotice\(localOnly\(\{/);
   });
+
+  it("the Cloud popup, the bigger-plan popup and the in-chat upgrade card are forced off, not only through the promotions switch", () => {
+    const notices = readFileSync(join(process.cwd(), "src", "components", "AppNotices.tsx"), "utf8");
+    expect(notices, "nothing asks for the prompts' switch").toMatch(/usePromptSwitches\(!LOCAL_ONLY && /);
+    expect(notices).toMatch(/const popupOn = !LOCAL_ONLY && /);
+    expect(notices).toMatch(/const cloudOfferHere = LOCAL_ONLY \? false : /);
+    const chat = readFileSync(join(process.cwd(), "src", "components", "ChatView.tsx"), "utf8");
+    const mounts = chat.match(/<UpgradeCardSlot\b/g) ?? [];
+    expect(mounts, "the chat mounts the card once").toHaveLength(1);
+    expect(chat).toMatch(/\{!LOCAL_ONLY && <UpgradeCardSlot\b/);
+  });
 });
