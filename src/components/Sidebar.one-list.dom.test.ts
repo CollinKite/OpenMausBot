@@ -6,6 +6,7 @@ import { act, createElement } from "react";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { closeEdges, setEdgePin } from "@/lib/edge-pull";
 // The fork ships LOCAL_ONLY=true (cloud UI hidden); these tests cover the cloud UI itself, so they run with it on.
 vi.mock("../../shared/local-only", () => ({ LOCAL_ONLY: false }));
 import type { Bot } from "@/state/store";
@@ -141,6 +142,10 @@ async function htmlWith(ogb: unknown, bots = OWN): Promise<string> {
   root = createRoot(host);
   return html;
 }
+
+// Simple on a desktop pulls the sidebar in from the window's edge; these draw it kept open.
+beforeEach(() => setEdgePin("left", true));
+afterEach(() => closeEdges());
 
 describe("switch off: nothing changes", () => {
   for (const advanced of [false, true]) {

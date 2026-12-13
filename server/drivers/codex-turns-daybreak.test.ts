@@ -26,8 +26,8 @@ describe("CodexDriver Daybreak Blue turns (fake app-server)", () => {
     const turnStart = seen.calls.find((c: any) => c.method === "turn/start");
     expect(threadStart.params).toMatchObject({ model: "gpt-6-sol", modelProvider: "openai" });
     expect(threadStart.params).not.toHaveProperty("cyberAccessProgram");
-    expect(turnStart.params).toMatchObject({ cyberAccessProgram: "daybreakBlue" });
-    expect(turnStart.params).not.toHaveProperty("serviceTierForTurn");
+    // Like a plain row, it runs at Standard for the turn so it never inherits a Fast tier from the thread or config.
+    expect(turnStart.params).toMatchObject({ cyberAccessProgram: "daybreakBlue", serviceTierForTurn: "default" });
     expect(turnStart.params).not.toHaveProperty("serviceTier");
 
     const plainDump = join(fx.scratch, "daybreak-plain.json");

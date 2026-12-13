@@ -35,10 +35,11 @@ function scratchHome(files: Record<string, string>, parent = tmpdir()): string {
 }
 
 describe("decodeCodexSelection", () => {
-  it("forces official rows onto the ChatGPT provider", () => {
+  it("decodes a plain official row at Standard speed on the ChatGPT provider", () => {
     expect(decodeCodexSelection("gpt-5.6-sol")).toEqual({
       model: "gpt-5.6-sol",
       modelProvider: OFFICIAL_CODEX_PROVIDER,
+      serviceTier: "default",
     });
   });
 
@@ -46,6 +47,7 @@ describe("decodeCodexSelection", () => {
     expect(decodeCodexSelection("gpt-future-codex")).toEqual({
       model: "gpt-future-codex",
       modelProvider: OFFICIAL_CODEX_PROVIDER,
+      serviceTier: "default",
     });
   });
 
@@ -62,16 +64,17 @@ describe("decodeCodexSelection", () => {
     });
   });
 
-  it("reads a Daybreak Blue row as its base model with the cyber access program and no service tier", () => {
+  it("reads a Daybreak Blue row as its base model at Standard speed with the cyber access program", () => {
     expect(decodeCodexSelection("gpt-6-sol+daybreak-blue")).toEqual({
       model: "gpt-6-sol",
       modelProvider: OFFICIAL_CODEX_PROVIDER,
+      serviceTier: "default",
       cyberAccessProgram: "daybreakBlue",
     });
   });
 
   it("does not read a Fast row with the Daybreak suffix as a combined row", () => {
-    expect(decodeCodexSelection("gpt-6-sol+priority+daybreak-blue")).toEqual({ model: "gpt-6-sol+priority+daybreak-blue", modelProvider: OFFICIAL_CODEX_PROVIDER });
+    expect(decodeCodexSelection("gpt-6-sol+priority+daybreak-blue")).toEqual({ model: "gpt-6-sol+priority+daybreak-blue", modelProvider: OFFICIAL_CODEX_PROVIDER, serviceTier: "default" });
   });
 
   it("leaves a provider-qualified id ending in +daybreak-blue to its provider", () => {
@@ -212,6 +215,31 @@ describe("readCodexModelCatalog", () => {
         { id: "gpt-page-two", label: "GPT Page Two" },
       ],
     });
+  });
+
+  it("keeps a plain row on its model's own default tier when that tier is fast, and runs any other plain row at Standard", async () => {
+    chmodSync(FAKE_CLI, 0o755);
+    await readCodexModelCatalog({ HOME: join(tmpdir(), "omb-codex-app-server-tiers"), PATH: process.env.PATH, FAKE_CODEX_TIERS: "1" }, fetch, FAKE_CLI);
+    // gpt-page-two's default tier is Fast; gpt-fake-default has none of its own.
+    expect(decodeCodexSelection("gpt-page-two")).toEqual({ model: "gpt-page-two", modelProvider: OFFICIAL_CODEX_PROVIDER });
+    expect(decodeCodexSelection("gpt-fake-default")).toMatchObject({ serviceTier: "default" });
+    expect(decodeCodexSelection("gpt-fake-default+priority")).toMatchObject({ model: "gpt-fake-default", serviceTier: "priority" });
+
+    // Listed again without a fast default, the model is Standard again.
+    await readCodexModelCatalog({ HOME: join(tmpdir(), "omb-codex-app-server-tiers"), PATH: process.env.PATH }, fetch, FAKE_CLI);
+    expect(decodeCodexSelection("gpt-page-two")).toMatchObject({ serviceTier: "default" });
+  });
+
+  it("keeps a Daybreak Blue row on its base model's own default tier when that tier is fast, like the plain row", async () => {
+    chmodSync(FAKE_CLI, 0o755);
+    await readCodexModelCatalog({ HOME: join(tmpdir(), "omb-codex-app-server-tiers"), PATH: process.env.PATH, FAKE_CODEX_TIERS: "1" }, fetch, FAKE_CLI);
+    // gpt-page-two's default tier is Fast; gpt-fake-default has none of its own.
+    expect(decodeCodexSelection("gpt-page-two+daybreak-blue")).toEqual({ model: "gpt-page-two", modelProvider: OFFICIAL_CODEX_PROVIDER, cyberAccessProgram: "daybreakBlue" });
+    expect(decodeCodexSelection("gpt-fake-default+daybreak-blue")).toEqual({ model: "gpt-fake-default", modelProvider: OFFICIAL_CODEX_PROVIDER, serviceTier: "default", cyberAccessProgram: "daybreakBlue" });
+
+    // Listed again without a fast default, the Daybreak row is Standard again.
+    await readCodexModelCatalog({ HOME: join(tmpdir(), "omb-codex-app-server-tiers"), PATH: process.env.PATH }, fetch, FAKE_CLI);
+    expect(decodeCodexSelection("gpt-page-two+daybreak-blue")).toMatchObject({ serviceTier: "default", cyberAccessProgram: "daybreakBlue" });
   });
 
   it("reads per-model supportedReasoningEfforts so only supporting models advertise ultra", async () => {
