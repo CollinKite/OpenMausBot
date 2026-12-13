@@ -1,5 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { electronBuilderArgs, parseArgs, parseIdentities, selectIdentity } from "./build-mac-local.mjs";
+import { PREPARE_SCRIPTS, electronBuilderArgs, parseArgs, parseIdentities, selectIdentity } from "./build-mac-local.mjs";
 
 const A = "6329A639990F01DCC578E0E583491CE08916FBAF";
 const B = "A37FBF2B042A5112F076ED06263BFC081BCD949B";
@@ -81,5 +82,24 @@ describe("parseArgs", () => {
     expect(() => parseArgs(["--installed"])).toThrow(/needs a path/);
     expect(() => parseArgs(["--installed", "--adhoc"])).toThrow(/needs a path/);
     expect(() => parseArgs(["--sign"])).toThrow(/Unknown argument/);
+  });
+});
+
+describe("PREPARE_SCRIPTS", () => {
+  const scripts = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).scripts;
+
+  it("runs the same build steps, in the same order, as upstream's package:mac before electron-builder", () => {
+    const upstream = scripts["package:mac"].split("&&").map((part) => part.trim()).filter((part) => part.startsWith("pnpm "))
+      .map((part) => part.replace(/^pnpm (run )?/, ""));
+    expect(PREPARE_SCRIPTS).toEqual(upstream);
+  });
+
+  it("builds the Pointer helper that electron-builder bundles", () => {
+    expect(PREPARE_SCRIPTS).toContain("build:pointer");
+    expect(readFileSync(new URL("../electron-builder.yml", import.meta.url), "utf8")).toContain("from: electron/resources/OpenMausBot Pointer.app");
+  });
+
+  it("names only scripts package.json defines", () => {
+    for (const script of PREPARE_SCRIPTS) expect(scripts, script).toHaveProperty([script]);
   });
 });

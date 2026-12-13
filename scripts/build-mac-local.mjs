@@ -22,6 +22,10 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const CANDIDATE_APP = join(root, "release", "mac-arm64", "OpenMausBot.app");
 export const ENTITLEMENTS = join(root, "build", "entitlements.mac.plist");
 
+/** The pnpm scripts run before electron-builder, in order: the same ones upstream's `package:mac` runs, so every helper
+ * app it bundles (speech, pointer, cua-driver) is built and signed with this app. */
+export const PREPARE_SCRIPTS = ["package:prepare", "build:speech", "build:pointer", "build:cua"];
+
 /** Parses `security find-identity -v -p codesigning` lines: `  1) <SHA-1> "<name>"`. */
 export function parseIdentities(text) {
   return [...(text ?? "").matchAll(/^\s*\d+\)\s+([0-9A-F]{40})\s+"([^"]+)"(.*)$/gm)].map((match) => ({
@@ -93,9 +97,7 @@ async function main() {
   }
 
   if (!options.skipPrepare) {
-    await step("pnpm", ["package:prepare"]);
-    await step("pnpm", ["build:speech"]);
-    await step("pnpm", ["build:cua"]);
+    for (const script of PREPARE_SCRIPTS) await step("pnpm", [script]);
   }
   await step("pnpm", electronBuilderArgs({ identityHash: identity?.hash ?? null }), { CSC_IDENTITY_AUTO_DISCOVERY: "false" });
   if (!existsSync(CANDIDATE_APP)) throw new Error(`electron-builder finished but ${CANDIDATE_APP} is missing`);
