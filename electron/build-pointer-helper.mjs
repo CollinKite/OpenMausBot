@@ -27,10 +27,15 @@ export function pointerHelperStale() {
   return !existsSync(pointerHelperBinary) || statSync(pointerHelperBinary).mtimeMs < newestSource();
 }
 
-/** One build of the helper; the path of the binary it made. */
-function built(args) {
+/** One build of the helper; the path of the binary it made. With `arch`, a copy named for it: newer SwiftPM (its
+ * Swift Build backend) gives every architecture the same bin path, so the next slice's build would overwrite this one. */
+function built(args, arch) {
   execFileSync("swift", args, { stdio: "inherit", timeout: 900_000 });
-  return path.join(execFileSync("swift", [...args, "--show-bin-path"], { timeout: 120_000 }).toString().trim(), "pointer-helper");
+  const binary = path.join(execFileSync("swift", [...args, "--show-bin-path"], { timeout: 120_000 }).toString().trim(), "pointer-helper");
+  if (!arch) return binary;
+  const slice = `${binary}-${arch}`;
+  copyFileSync(binary, slice);
+  return slice;
 }
 
 /** `development`: this Mac's own architecture, unoptimised; otherwise universal, like the speech helper, since it
@@ -39,7 +44,7 @@ function built(args) {
 export function buildPointerHelper({ development = false } = {}) {
   // A release builds exactly the package versions Package.resolved pins.
   const base = ["build", "--package-path", packageDir, "-c", development ? "debug" : "release", "--product", "pointer-helper", ...(development ? [] : ["--only-use-versions-from-resolved-file"])];
-  const slices = development ? [built(base)] : ["arm64", "x86_64"].map((arch) => built([...base, "--arch", arch]));
+  const slices = development ? [built(base)] : ["arm64", "x86_64"].map((arch) => built([...base, "--arch", arch], arch));
   rmSync(pointerHelperBundle, { recursive: true, force: true });
   mkdirSync(path.dirname(pointerHelperBinary), { recursive: true });
   copyFileSync(path.join(packageDir, "Info.plist"), path.join(pointerHelperBundle, "Contents", "Info.plist"));
