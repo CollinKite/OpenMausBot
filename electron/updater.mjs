@@ -19,6 +19,7 @@ import { UPDATE_TEXT } from "./update-errors.mjs";
 import { createUpdaterCoordinator } from "./updater-coordinator.mjs";
 import { createQuietInstall, installFailed, launchAfter, LOOK_EVERY_MS, updateSeen } from "./update-when-quiet.mjs";
 import { LOCAL_ONLY } from "./local-only.mjs";
+import { pageOf } from "./place-page.mjs";
 
 export { quietSignals } from "./update-when-quiet-main.mjs";
 
@@ -205,7 +206,7 @@ function setState(patch) {
     try { listener(view()); } catch {}
   }
   try {
-    const contents = win?.webContents;
+    const contents = pageOf(win);
     if (contents && pageAllowed({ sender: contents, senderFrame: contents.mainFrame })) contents.send("update:state", view());
   } catch {
   }
@@ -297,12 +298,17 @@ export function attachUpdaterWindow(mainWindow) {
   win = mainWindow;
 }
 
+// electron-builder 26 writes app-update.yml for every installer target, never for a `--dir` build.
+function releaseBuild() {
+  return app.isPackaged && existsSync(join(process.resourcesPath, "app-update.yml"));
+}
+
 /** `signals` (quietSignals): what tells a quiet moment; without them a downloaded update installs only on Restart or quit.
  * `given`: desktop-prefs.mjs's record, which keeps the automatic-updates switch. */
 export function startUpdater(signals = null, given = null) {
   prefs = given;
   // Local-only fork: never check, download or install upstream releases; update by merging upstream and rebuilding.
-  if (!app.isPackaged || LOCAL_ONLY) {
+  if (!releaseBuild() || LOCAL_ONLY) {
     updaterCoordinator = null;
     setState({ status: "idle" });
     return;

@@ -1,6 +1,5 @@
-// "Share usage data and fetch website icons" as it stands on this page: this page's own choice (the desktop app's for
-// its own page, else this page's storage), under the server's say (GET /api/config `privacy`). analytics.ts sends by
-// it; website icons and Settings read it.
+// "Share usage data" as it stands on this page: this page's own choice (the desktop app's for its own page, else this
+// page's storage), under the server's say (GET /api/config `privacy`). analytics.ts sends by it; Settings reads it.
 import { LOCAL_ONLY } from "../../shared/local-only";
 import type { PrivacyStatus, UsageDataForcedBy } from "../../shared/privacy";
 
@@ -41,12 +40,6 @@ export const offTheGrid = (): boolean => server?.offTheGrid === true;
 
 /** The server's environment variable holding usage data off for every page of it, if one does. */
 export const usageDataForcedBy = (): UsageDataForcedBy | undefined => server?.usageDataForcedBy ?? undefined;
-
-/** Website icons may be fetched: the switch is on, and the server has said it does not hold it off. Local-only fork: the
- * fork has no switch and keeps the app's icons, unless the server's environment opts out (OMB_TELEMETRY=0, DO_NOT_TRACK=1
- * or OMB_OFF_THE_GRID=1). */
-export const remoteIconsAllowed = (): boolean => server !== undefined
-  && (LOCAL_ONLY ? !server?.usageDataForcedBy && !server?.offTheGridForcedBy : usageDataOn());
 
 /** Called whenever the choice, the server's say or the welcome's state changes. */
 export function onUsageDataChange(listener: () => void): () => void {
