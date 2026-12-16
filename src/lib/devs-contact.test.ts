@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+// Upstream behaviour: the fork's LOCAL_ONLY is off here (devs-contact.local-only.test.ts covers the fork).
+vi.mock("../../shared/local-only", () => ({ LOCAL_ONLY: false }));
 import { asksDevsEmail, mayAskDevsEmail, type DevsContactFacts } from "./devs-contact";
 import type { SessionState } from "./session";
 

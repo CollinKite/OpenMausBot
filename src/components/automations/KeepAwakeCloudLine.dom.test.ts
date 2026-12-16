@@ -11,6 +11,8 @@ const facts = vi.hoisted(() => ({
   local: true,
   branded: false,
 }));
+// Upstream behaviour: the fork's LOCAL_ONLY is off here (MissedRunsLine.local-only.dom.test.ts covers the fork).
+vi.mock("../../../shared/local-only", () => ({ LOCAL_ONLY: false }));
 vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
 vi.mock("@/components/onboarding/WelcomeGate", () => ({ localDesktopPage: () => facts.local }));
 vi.mock("@/components/ProIntroduction", () => ({ useCloudPlan: () => ({ view: { kind: "signed-out" }, account: facts.account }) }));

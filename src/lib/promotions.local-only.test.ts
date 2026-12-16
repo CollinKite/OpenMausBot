@@ -60,6 +60,7 @@ describe("local-only: no promotions", () => {
     const forced = source.match(/const localOnly = [^;]*? LOCAL_ONLY \? \{ \.\.\.map,([^}]*)\} : map;/s);
     expect(forced, "the local-only notice map is in AppNotices.tsx").toBeTruthy();
     expect(forced![1]).toContain("[MODELGO_CARD_NOTICE]: false");
+    expect(forced![1], "the AdPlug partner popup (upstream 0.1.207)").toContain("[ADPLUG_CARD_NOTICE]: false");
     expect(source).toMatch(/nextNotice\(localOnly\(\{/);
   });
 

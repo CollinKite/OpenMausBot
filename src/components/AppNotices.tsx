@@ -395,10 +395,10 @@ export function AppNotices({ quiet = false, viewer = null, now = Date.now }: { q
   const launch = launchNotice();
   // After a closed popup only the product-updates question and an announcement card may follow in this launch (nextNotice's
   // FOLLOWERS); nothing else does.
-  // Local-only: only the phone-update and new-look notices remain; every cloud, plan, referral, sponsor, star, teams, team news, announcement and move notice is off.
+  // Local-only: only the phone-update and new-look notices remain; every cloud, plan, referral, sponsor, partner, star, teams, team news, announcement and move notice is off.
   const localOnly = (map: Parameters<typeof nextNotice>[0]) => LOCAL_ONLY ? { ...map, [TEAMS_NOTICE]: false, [TEAM_NEWS_NOTICE]: false, [GROK_MOVE_NOTICE]: false, [WHATS_NEW_NOTICE]: false,
     [UPDATES_CONSENT_NOTICE]: false, [TWO_PLACES_NOTICE]: false, [PRODUCT_HUNT_NOTICE]: false, [CLOUD_INTRO]: false, [CLOUD_TRIAL_NOTICE]: false, [CLOUD_NOTICE]: false,
-    [CLOUD_OFFER_NOTICE]: false, [TOGETHER_NOTICE]: false, [MODELGO_CARD_NOTICE]: false, [ANNOUNCEMENT_NOTICE]: false, [STAR_NOTICE]: false } : map;
+    [CLOUD_OFFER_NOTICE]: false, [TOGETHER_NOTICE]: false, [MODELGO_CARD_NOTICE]: false, [ADPLUG_CARD_NOTICE]: false, [ANNOUNCEMENT_NOTICE]: false, [STAR_NOTICE]: false } : map;
   const notice = waits && !cloudOfferOpen ? null
     : firstChatQuietNow ? (!LOCAL_ONLY && grokNow === true && (launch === null || launch === GROK_MOVE_NOTICE) ? GROK_MOVE_NOTICE : null)
     : teamsHere || teamNewsNow !== false || cards || cloudOfferNow !== false || whatsNewOwed || consentHere || simpleDue || announcementNow !== false || twoFact !== false || togetherFact !== false || grokNow !== false || phoneNow !== false || modelgoNow !== false || adplugNow !== false ? nextNotice(localOnly({

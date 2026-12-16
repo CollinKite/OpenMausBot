@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { brandStatus } from "@/lib/brand";
 import { cloudOfferFor } from "@/lib/cloud-offer-popup";
 import { promotionsEnabled } from "@/lib/feature-flags";
+import { LOCAL_ONLY } from "../../../shared/local-only";
 import { sameFields, useStoreSelector } from "@/state/store-select";
 import { useDesktopNotices } from "../desktop-notices";
 import { localDesktopPage } from "../onboarding/WelcomeGate";
@@ -33,7 +34,8 @@ export function useCloudOffered(plan: ReturnType<typeof useCloudPlan>): boolean 
   const desktop = here ? window.ogb?.desktopNotices : undefined;
   const desktopState = useDesktopNotices(desktop);
   const organization = useOrganization();
-  return here && configLoaded && cloudOfferFor({
+  // Local-only fork: no Cloud is offered, so the missed-runs and keep-awake Cloud lines never show.
+  return !LOCAL_ONLY && here && configLoaded && cloudOfferFor({
     here, sold: !desktop ? false : desktopState ? desktopState.cloud : null, branded: brandStatus().source === "file", organization,
     team: Boolean(config?.team), promotions: promotionsEnabled(config), account: plan?.account ?? null,
   }) === true;

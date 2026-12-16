@@ -1,4 +1,5 @@
 import { contactAddress } from "../../shared/contact-address";
+import { LOCAL_ONLY } from "../../shared/local-only";
 import { isOwnerOrAdmin, type SessionState } from "./session";
 
 export interface DevsContactFacts {
@@ -10,7 +11,8 @@ export interface DevsContactFacts {
 
 /** What the store alone decides: false means no one is asked, whoever the session is. */
 export function mayAskDevsEmail({ profileEmail, team, usageData }: Omit<DevsContactFacts, "session">): boolean {
-  return !team && usageData && !contactAddress(profileEmail);
+  // Local-only fork: there is no @devs, so no one is asked for an address to send a report with.
+  return !LOCAL_ONLY && !team && usageData && !contactAddress(profileEmail);
 }
 
 export function asksDevsEmail({ session, ...facts }: DevsContactFacts): boolean {
