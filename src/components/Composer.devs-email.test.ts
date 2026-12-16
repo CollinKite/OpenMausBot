@@ -3,6 +3,8 @@ import { createElement } from "react";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+// Upstream behaviour: the fork's LOCAL_ONLY is off here (src/lib/devs-contact.local-only.test.ts covers the fork).
+vi.mock("../../shared/local-only", () => ({ LOCAL_ONLY: false }));
 import { ApiError, type Bot } from "@/state/store";
 import { restoreComposerDraft } from "@/lib/drafts";
 

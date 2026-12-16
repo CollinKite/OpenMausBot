@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { setLocale } from "@/lib/i18n";
 import { suggestedLocalName } from "@/lib/places";
+import { LOCAL_ONLY } from "../../shared/local-only";
 
 vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
 vi.mock("./cloud-buy/CloudMascotScene", () => ({ CloudMascotScene: () => null }));
@@ -44,13 +45,16 @@ it("the Server menu's New workspace on this computer opens the same step on this
   expect(document.querySelector("[data-place-add-sheet]"), "Escape: no dead end").toBeNull();
 });
 
-it("the rail's ＋ Buy a Cloud tags its checkout as the app's menu", async () => {
+// Local-only fork: upstream (0.1.207) tags this sheet's Buy a Cloud checkout as "app_menu"; the fork has no Cloud to buy,
+// so even when main offers one the sheet never opens the buying flow or shows its choice.
+it("local-only: the rail's ＋ never opens Buy a Cloud, even when main offers one", async () => {
+  expect(LOCAL_ONLY).toBe(true);
   flow.props = null;
   root = createRoot(host);
   await act(async () => { root!.render(createElement(PlaceAddSheet, { choices: { cloud: true, link: false, address: false }, onClose: () => {} })); });
-  const props = () => flow.props as Record<string, unknown> | null;
-  for (let i = 0; i < 5 && !props(); i++) await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
-  expect(props()?.source).toBe("app_menu");
+  for (let i = 0; i < 5; i++) await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+  expect(flow.props).toBeNull();
+  expect(document.querySelector('[data-place-add="cloud"]')).toBeNull();
 });
 
 it("a parent re-render with a new onClose keeps focus inside the sheet instead of handing it back to the opener", async () => {

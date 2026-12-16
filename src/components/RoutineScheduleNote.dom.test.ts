@@ -4,6 +4,8 @@
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+// Upstream behaviour: the fork's LOCAL_ONLY is off here (RoutineScheduleNote.tsx gates Add a Cloud on LOCAL_ONLY).
+vi.mock("../../shared/local-only", () => ({ LOCAL_ONLY: false }));
 
 const facts = vi.hoisted(() => ({ account: { status: "signed-out" } as Record<string, unknown>, view: { kind: "signed-out" } as Record<string, unknown> }));
 vi.mock("@/components/onboarding/WelcomeGate", () => ({ localDesktopPage: () => true }));
