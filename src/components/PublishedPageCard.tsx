@@ -1,3 +1,4 @@
+import { cloudEntry } from "@/lib/cloud-entry";
 import { useState } from "react";
 import { LOCAL_ONLY } from "../../shared/local-only";
 import { useStoreDispatch } from "@/state/store-select";
@@ -69,7 +70,7 @@ export function PublishedPageCard({ message }: { message: Message }) {
       {card.state === "limit" && <>
         <p dir="auto" className="mt-1 text-[13px] leading-snug text-ink-secondary">{limitLine(card)}</p>
         {!LOCAL_ONLY && card.upgrade && bridge && <button type="button" className={cn(ASK_PRIMARY_BUTTON, "mt-2")}
-          onClick={() => dispatch({ type: "openCloudAdd", source: "app_pages" })}>{t("chat.page.morePages")}</button>}
+          ref={cloudEntry.pages} onClick={() => dispatch({ type: "openCloudAdd", source: "app_pages" })}>{t("chat.page.morePages")}</button>}
       </>}
     </div>
   );
