@@ -1018,6 +1018,7 @@ describe("saving the newer sections", () => {
       signIn: { admins: ["admin@example.com"] },
       defaultModelSelection: { instanceId: "codex", model: "fixture-model" },
       automaticRecovery: { enabled: false },
+      fallbackChain: { enabled: true, chain: [{ instanceId: "codex", model: "fixture-backup" }] }, // the fork's fallback models
       cacheKeepWarm: { enabled: true, windowMinutes: 30 },
       newBotDefaults: { profile: { name: "Fixture Bot" } },
       newBots: { effort: "high" },
