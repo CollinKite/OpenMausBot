@@ -99,6 +99,11 @@ describe("PREPARE_SCRIPTS", () => {
     expect(readFileSync(new URL("../electron-builder.yml", import.meta.url), "utf8")).toContain("from: electron/resources/OpenMausBot Pointer.app");
   });
 
+  it("builds the Mac widgets before electron-builder, whose afterSign hook signs them into the app", () => {
+    expect(PREPARE_SCRIPTS.indexOf("build:widgets")).toBeGreaterThan(-1);
+    expect(readFileSync(new URL("../electron-builder.yml", import.meta.url), "utf8")).toMatch(/^afterSign: \.\/scripts\/after-sign-widgets\.mjs$/m);
+  });
+
   it("names only scripts package.json defines", () => {
     for (const script of PREPARE_SCRIPTS) expect(scripts, script).toHaveProperty([script]);
   });

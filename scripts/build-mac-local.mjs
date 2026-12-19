@@ -23,8 +23,8 @@ export const CANDIDATE_APP = join(root, "release", "mac-arm64", "OpenMausBot.app
 export const ENTITLEMENTS = join(root, "build", "entitlements.mac.plist");
 
 /** The pnpm scripts run before electron-builder, in order: the same ones upstream's `package:mac` runs, so every helper
- * app it bundles (speech, pointer, cua-driver) is built and signed with this app. */
-export const PREPARE_SCRIPTS = ["package:prepare", "build:speech", "build:pointer", "build:cua"];
+ * app it bundles (speech, pointer, the Mac widgets, cua-driver) is built and signed with this app. */
+export const PREPARE_SCRIPTS = ["package:prepare", "build:speech", "build:pointer", "build:widgets", "build:cua"];
 
 /** Parses `security find-identity -v -p codesigning` lines: `  1) <SHA-1> "<name>"`. */
 export function parseIdentities(text) {
