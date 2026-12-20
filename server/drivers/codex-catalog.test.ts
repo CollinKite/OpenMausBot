@@ -381,7 +381,7 @@ name = "oMLX"
       FAKE_CLI,
     );
 
-    const efforts = ["low", "medium", "high", "xhigh", "max", "ultra"];
+    const efforts = ["low", "medium", "high", "xhigh", "max", "ultra", "persistent"];
     expect(catalog.options.slice(0, 3)).toEqual([
       { id: "gpt-fake-default", label: "GPT Fake Default", effortLevels: efforts },
       { id: "gpt-fake-default+priority", label: "GPT Fake Default · Fast", effortLevels: efforts },
