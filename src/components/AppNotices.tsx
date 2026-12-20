@@ -18,7 +18,7 @@ import { CLOUD_OFFER_IDLE_MS, CLOUD_OFFER_SOURCE, cloudOfferFor, cloudOfferView,
 import { cardWithinDay, CLOUD_POPUP_SOURCE, cloudPopupPatch, cloudPopupRest, firstUsedAt, planLimitMet, rememberCloudPopupHere, upgradePopupView, withCloudPopupHere, type UpgradePopupView } from "@/lib/cloud-popup";
 import { futureMarksPatch, planStep, trialRunning, withUpgradeCardsHere } from "@/lib/upgrade-card";
 import { cornerPopupWaits, firstChatQuiet, firstReplyPending } from "@/lib/corner-popup";
-import { ADPLUG_CARD_NOTICE, ANNOUNCEMENT_NOTICE, CLOUD_INTRO, CLOUD_NOTICE, CLOUD_OFFER_NOTICE, CLOUD_TRIAL_NOTICE, dismissNotice, dismissNotices, GROK_MOVE_NOTICE, introShown, introStage, launchNotice, markLaunchNotice, MODELGO_CARD_CAMPAIGN, MODELGO_CARD_NOTICE, nextNotice, noticeSeen, PHONE_UPDATE_NOTICE, phoneUpdateHint, PRODUCT_HUNT_NOTICE, TOGETHER_NOTICE, PRODUCT_HUNT_UNTIL, PRODUCT_HUNT_URL, SIMPLE_MODE_NOTICE, STAR_NOTICE, TEAMS_NOTICE, TWO_PLACES_NOTICE, UPDATES_CONSENT_NOTICE, usedBefore, TEAM_NEWS_NOTICE, WHATS_NEW_COVERS, WHATS_NEW_NOTICE } from "@/lib/notices";
+import { ADPLUG_CARD_NOTICE, HINDSIGHT_CARD_NOTICE, ANNOUNCEMENT_NOTICE, CLOUD_INTRO, CLOUD_NOTICE, CLOUD_OFFER_NOTICE, CLOUD_TRIAL_NOTICE, dismissNotice, dismissNotices, GROK_MOVE_NOTICE, introShown, introStage, launchNotice, markLaunchNotice, MODELGO_CARD_CAMPAIGN, MODELGO_CARD_NOTICE, nextNotice, noticeSeen, PHONE_UPDATE_NOTICE, phoneUpdateHint, PRODUCT_HUNT_NOTICE, TOGETHER_NOTICE, PRODUCT_HUNT_UNTIL, PRODUCT_HUNT_URL, SIMPLE_MODE_NOTICE, STAR_NOTICE, TEAMS_NOTICE, TWO_PLACES_NOTICE, UPDATES_CONSENT_NOTICE, usedBefore, TEAM_NEWS_NOTICE, WHATS_NEW_COVERS, WHATS_NEW_NOTICE } from "@/lib/notices";
 import { rememberNoticeSeen } from "@/lib/announcement-history";
 import { reportTeams, teamsAction } from "@/lib/teams-whats-new";
 import { useTwoPlaces } from "@/lib/two-places";
@@ -52,6 +52,7 @@ import { LOCAL_ONLY } from "../../shared/local-only";
 import { openKeySettings } from "./keys/key-focus";
 import { ModelgoOfferCard, type ModelgoCardAction } from "./ModelgoOffer";
 import { AdplugOfferCard, reportAdplugOffer, type AdplugCardAction } from "./AdplugOffer";
+import { HindsightOfferCard, reportHindsightOffer, type HindsightCardAction } from "./HindsightOffer";
 import { LinkButton, NoticeCard, NoticeToast, NotNowButton } from "./NoticeCard";
 import { useDesktopNotices, useOtherDialogOpen } from "./notice-dialogs";
 import { localDesktopPage } from "./onboarding/welcome-viewer";
@@ -141,6 +142,7 @@ export function AppNotices({ quiet = false, viewer = null, now = Date.now }: { q
   const [grokLanded, setGrokLanded] = useState(false);
   const [modelgoShown, setModelgoShown] = useState(false);
   const [adplugShown, setAdplugShown] = useState(false);
+  const [hindsightShown, setHindsightShown] = useState(false);
   const [modelgoSlideSeen, setModelgoSlideSeen] = useState(false);
   const [cloudOfferShown, setCloudOfferShown] = useState(false);
   const [cloudOfferIdle, setCloudOfferIdle] = useState(false);
@@ -369,6 +371,11 @@ export function AppNotices({ quiet = false, viewer = null, now = Date.now }: { q
   const adplugSeen = noticeSeen(record, ADPLUG_CARD_NOTICE) || Boolean(desktopState?.seen.includes(ADPLUG_CARD_NOTICE));
   const adplugNow = !promotions || branded || adplugSeen || moving || afterWelcome === true ? false
     : !config || !viewer || organization === null || (desktop && !desktopState) || afterWelcome === null || mausBotFirst || moving === null || liveCall ? null : true;
+  // The partner's memory offer: to an admin with an AI ready who has not turned Hindsight on, timed as AdPlug's card.
+  const hindsightSeen = noticeSeen(record, HINDSIGHT_CARD_NOTICE) || Boolean(desktopState?.seen.includes(HINDSIGHT_CARD_NOTICE));
+  const hindsightHere = promotions && !branded && !hindsightSeen && hasReadyEngine && viewer?.canSave !== false && config?.hindsight?.enabled === false;
+  const hindsightNow = !hindsightHere || moving || afterWelcome === true ? false
+    : !viewer || organization === null || (desktop && !desktopState) || afterWelcome === null || mausBotFirst || moving === null || liveCall ? null : true;
   // Never in the launch a welcome or MausBot's card took, before a first reply, over another dialog or a card asking the
   // person something, while a bot waits on them, during a live call or a move; it waits for the offer's price to be read (or
   // found unreadable), then for the window to be quiet a few seconds, counted again from the start after every wait.
@@ -398,10 +405,10 @@ export function AppNotices({ quiet = false, viewer = null, now = Date.now }: { q
   // Local-only: only the phone-update and new-look notices remain; every cloud, plan, referral, sponsor, partner, star, teams, team news, announcement and move notice is off.
   const localOnly = (map: Parameters<typeof nextNotice>[0]) => LOCAL_ONLY ? { ...map, [TEAMS_NOTICE]: false, [TEAM_NEWS_NOTICE]: false, [GROK_MOVE_NOTICE]: false, [WHATS_NEW_NOTICE]: false,
     [UPDATES_CONSENT_NOTICE]: false, [TWO_PLACES_NOTICE]: false, [PRODUCT_HUNT_NOTICE]: false, [CLOUD_INTRO]: false, [CLOUD_TRIAL_NOTICE]: false, [CLOUD_NOTICE]: false,
-    [CLOUD_OFFER_NOTICE]: false, [TOGETHER_NOTICE]: false, [MODELGO_CARD_NOTICE]: false, [ADPLUG_CARD_NOTICE]: false, [ANNOUNCEMENT_NOTICE]: false, [STAR_NOTICE]: false } : map;
+    [CLOUD_OFFER_NOTICE]: false, [TOGETHER_NOTICE]: false, [MODELGO_CARD_NOTICE]: false, [ADPLUG_CARD_NOTICE]: false, [HINDSIGHT_CARD_NOTICE]: false, [ANNOUNCEMENT_NOTICE]: false, [STAR_NOTICE]: false } : map;
   const notice = waits && !cloudOfferOpen ? null
     : firstChatQuietNow ? (!LOCAL_ONLY && grokNow === true && (launch === null || launch === GROK_MOVE_NOTICE) ? GROK_MOVE_NOTICE : null)
-    : teamsHere || teamNewsNow !== false || cards || cloudOfferNow !== false || whatsNewOwed || consentHere || simpleDue || announcementNow !== false || twoFact !== false || togetherFact !== false || grokNow !== false || phoneNow !== false || modelgoNow !== false || adplugNow !== false ? nextNotice(localOnly({
+    : teamsHere || teamNewsNow !== false || cards || cloudOfferNow !== false || whatsNewOwed || consentHere || simpleDue || announcementNow !== false || twoFact !== false || togetherFact !== false || grokNow !== false || phoneNow !== false || modelgoNow !== false || adplugNow !== false || hindsightNow !== false ? nextNotice(localOnly({
     [TEAMS_NOTICE]: teamsNow,
     [TEAM_NEWS_NOTICE]: teamNewsNow,
     [GROK_MOVE_NOTICE]: grokNow,
@@ -420,10 +427,11 @@ export function AppNotices({ quiet = false, viewer = null, now = Date.now }: { q
       : Boolean(kind && !noticeSeen(record, CLOUD_NOTICE_CARD[kind].dismissed)),
     [TOGETHER_NOTICE]: togetherFact,
     [ADPLUG_CARD_NOTICE]: adplugNow,
+    [HINDSIGHT_CARD_NOTICE]: hindsightNow,
     [MODELGO_CARD_NOTICE]: modelgoNow,
     [ANNOUNCEMENT_NOTICE]: announcementNow,
     [STAR_NOTICE]: !promotions || !bridge || moving || brandStatus().source === "file" || !existing ? false : moving === null ? null : true,
-  }), id => id === TEAMS_NOTICE ? teamsSeen : id === MODELGO_CARD_NOTICE ? modelgoSeen : id === ADPLUG_CARD_NOTICE ? adplugSeen : id === CLOUD_OFFER_NOTICE ? cloudOfferSeen && !cloudOfferOpen : id === CLOUD_INTRO ? stage === "done" && !introOpen
+  }), id => id === TEAMS_NOTICE ? teamsSeen : id === MODELGO_CARD_NOTICE ? modelgoSeen : id === ADPLUG_CARD_NOTICE ? adplugSeen : id === HINDSIGHT_CARD_NOTICE ? hindsightSeen : id === CLOUD_OFFER_NOTICE ? cloudOfferSeen && !cloudOfferOpen : id === CLOUD_INTRO ? stage === "done" && !introOpen
     : id === STAR_NOTICE || id === PRODUCT_HUNT_NOTICE ? noticeSeen(record, id) : false, launch, closed) : null;
 
   const shownKey = notice === CLOUD_TRIAL_NOTICE ? key : notice === ANNOUNCEMENT_NOTICE ? `${notice}:${announcement?.id}` : notice;
@@ -461,6 +469,9 @@ export function AppNotices({ quiet = false, viewer = null, now = Date.now }: { q
     } else if (shownKey === ADPLUG_CARD_NOTICE && !adplugShown) {
       setAdplugShown(true);
       reportAdplugOffer("shown");
+    } else if (shownKey === HINDSIGHT_CARD_NOTICE && !hindsightShown) {
+      setHindsightShown(true);
+      reportHindsightOffer("shown");
     } else if (shownKey === CLOUD_OFFER_NOTICE && !cloudOfferShown) {
       // Shown is seen: quitting with it open never brings it back.
       setCloudOfferShown(true); setCloudOfferOpen(true); setUpgradeOpen(upgradeView);
@@ -532,6 +543,14 @@ export function AppNotices({ quiet = false, viewer = null, now = Date.now }: { q
       if (action === "set_up") dispatch({ type: "togglePlugins", open: true, surface: "apps" });
     };
     return <AdplugOfferCard setUp={viewer?.canSave !== false} onDone={done} />;
+  }
+
+  if (notice === HINDSIGHT_CARD_NOTICE) {
+    const done = (action: HindsightCardAction) => {
+      reportHindsightOffer(action); close(); rememberNoticeSeen(HINDSIGHT_CARD_NOTICE, record, writer);
+      if (action === "set_up") dispatch({ type: "toggleAppSettings", open: true, section: "externalMemory" });
+    };
+    return <HindsightOfferCard onDone={done} />;
   }
 
   if (notice === PHONE_UPDATE_NOTICE && retiredPhones?.length) {
