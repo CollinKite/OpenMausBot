@@ -49,6 +49,9 @@ vi.mock("./McpServersPanel", async () => {
   };
 });
 vi.mock("@/lib/analytics", () => ({ track: fixture.track }));
+// Upstream's cases run with the fork's local-only switch off; the fork's own case at the end turns it on (`fork.localOnly`).
+const fork = vi.hoisted(() => ({ localOnly: false }));
+vi.mock("../../shared/local-only", () => ({ get LOCAL_ONLY() { return fork.localOnly; } }));
 vi.mock("./Avatar", () => ({ BotAvatar: ({ bot }: { bot: Bot }) => createElement("span", { "data-avatar": bot.id }) }));
 vi.mock("./github/GithubAppCard", () => ({ GITHUB_CARD_SEARCH: "github git", GITHUB_CARD_CATEGORIES: ["Developer tools"], GithubAppCard: () => null }));
 vi.mock("@/lib/github-sign-in", () => ({ useGithubConnected: () => null, useGithubShown: () => true }));
@@ -696,6 +699,20 @@ describe("Apps pop-up", () => {
     ({ html } = render());
     expect(html).not.toContain("data-suggested-partner");
     expect(suggested(html)).toContain('data-app-tile="trello"');
+  });
+
+  it("local-only: pins no partner card in Suggested, so every suggestion keeps its place", () => {
+    fork.localOnly = true;
+    try {
+      fixture.overrides.set(SUGGESTIONS, { cards: ["notion", "gmail", "linear", "jira", "asana", "trello"].map(card), pick: "available" });
+      const suggested = (html: string) => html.slice(html.indexOf('data-apps-section="apps-section-suggested"'), html.indexOf('id="apps-grid-title"'));
+      const { html } = render();
+      expect(html).toContain('data-apps-section="apps-section-suggested"');
+      expect(html).not.toContain("data-suggested-partner");
+      expect(suggested(html).match(/data-app-tile="[^"]*"/g)).toEqual(["notion", "gmail", "linear", "jira", "asana", "trello"].map((slug) => `data-app-tile="${slug}"`));
+    } finally {
+      fork.localOnly = false;
+    }
   });
 
   it("lists AdPlug's and Poppy's cards under the catalog's own Marketing category, and only there among the categories", () => {

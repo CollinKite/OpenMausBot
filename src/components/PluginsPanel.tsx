@@ -15,6 +15,7 @@ import { mcpSignInLink } from "@/lib/mcp-sign-in";
 import { pollConnector } from "@/lib/connector-poll";
 import { connectorConnect } from "@/lib/product-events";
 import { managedConnectorUnavailableReason } from "../../shared/connector-availability";
+import { LOCAL_ONLY } from "../../shared/local-only";
 import { isConnectorToolGrantShape } from "@/lib/connector-grants";
 import {
   accountAliasTaken,
@@ -841,8 +842,8 @@ export function PluginsPanel({ paged = false }: { paged?: boolean } = {}) {
   );
 
   function renderSuggested() {
-    /** The partners' cards go first, each sign-in shared with its card in the list. */
-    const partners = PARTNER_APPS.filter((app) => shownHosted.has(app.id) && hostedConnected?.[app.id] !== true);
+    /** The partners' cards go first, each sign-in shared with its card in the list. Local-only: no partner placement; their cards stay in the list. */
+    const partners = LOCAL_ONLY ? [] : PARTNER_APPS.filter((app) => shownHosted.has(app.id) && hostedConnected?.[app.id] !== true);
     const shown = suggestions.cards.filter((card) => !isConnected(card.slug)).slice(0, partners.length ? Math.max(0, SUGGESTED_SECTION_SIZE - partners.length) : undefined);
     if (!sectioned || shown.length === 0) return null;
     const action = suggestions.pick === "available"

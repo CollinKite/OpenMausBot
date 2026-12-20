@@ -1,6 +1,7 @@
 import { useState } from "react";
 import hindsightLogo from "@/assets/hindsight/logo.png";
 import { t } from "@/lib/i18n";
+import { LOCAL_ONLY } from "../../../shared/local-only";
 import type { LocaleKey } from "@/locales";
 import { api, type ConfigStatus } from "@/state/store";
 import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
@@ -40,7 +41,7 @@ export function ExternalMemorySettings() {
   return (
     <SettingsGroup label={t("settings.externalMemory.group")} block="external-memory">
       <SettingsRows icons>
-        <SettingRow title="Hindsight" tag={t("hostedMcp.partner")} subtitle={t("settings.externalMemory.hindsight.line")} message={message}
+        <SettingRow title="Hindsight" tag={LOCAL_ONLY ? undefined : t("hostedMcp.partner")} subtitle={t("settings.externalMemory.hindsight.line")} message={message}
           leading={<img src={hindsightLogo} alt="" width={32} height={32} className="size-8 rounded-lg object-contain" />}>
           <Switch data-hindsight-switch="" checked={on} aria-label={t("settings.externalMemory.hindsight.switch")} disabled={saving} onClick={() => void toggle()}
             className="disabled:cursor-wait disabled:opacity-50" />

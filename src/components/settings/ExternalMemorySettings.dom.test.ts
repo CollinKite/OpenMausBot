@@ -20,6 +20,10 @@ vi.mock("@/state/store", async (original) => ({
   },
 }));
 
+// Upstream's cases run with the fork's local-only switch off; the fork's own case at the end turns it on (`fork.localOnly`).
+const fork = vi.hoisted(() => ({ localOnly: false }));
+vi.mock("../../../shared/local-only", () => ({ get LOCAL_ONLY() { return fork.localOnly; } }));
+
 const { ExternalMemorySettings } = await import("./ExternalMemorySettings");
 const { SettingsLook } = await import("../SettingsPrimitives");
 
@@ -73,4 +77,19 @@ it("says it is on for every bot once keyed, and says so when Hindsight refused t
   await show({ enabled: true, configured: true, last4: "abcd", rejected: true });
   expect(stateLine()).toBe("rejected");
   expect(container.textContent).toContain("Hindsight didn't accept this key.");
+});
+
+it("local-only: Hindsight is still there to switch on, with no Partner tag", async () => {
+  fork.localOnly = true;
+  try {
+    await show({ enabled: false, configured: false });
+    expect(container.textContent).toContain("External memory");
+    expect(container.textContent).toContain("Hindsight");
+    expect(container.textContent).not.toContain("Partner");
+    expect(toggle()?.getAttribute("aria-checked")).toBe("false");
+    await act(async () => { toggle()!.click(); });
+    expect(fixture.patches).toEqual([{ hindsight: { enabled: true } }]);
+  } finally {
+    fork.localOnly = false;
+  }
 });
