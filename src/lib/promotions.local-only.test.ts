@@ -61,6 +61,7 @@ describe("local-only: no promotions", () => {
     expect(forced, "the local-only notice map is in AppNotices.tsx").toBeTruthy();
     expect(forced![1]).toContain("[MODELGO_CARD_NOTICE]: false");
     expect(forced![1], "the AdPlug partner popup (upstream 0.1.207)").toContain("[ADPLUG_CARD_NOTICE]: false");
+    expect(forced![1], "the Hindsight partner popup (upstream 0.1.213)").toContain("[HINDSIGHT_CARD_NOTICE]: false");
     expect(source).toMatch(/nextNotice\(localOnly\(\{/);
   });
 
