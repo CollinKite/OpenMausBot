@@ -1,3 +1,4 @@
+import { CliUpdatesProvider } from "./components/CliUpdateState";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { LOCAL_ONLY } from "../shared/local-only";
 import { ChevronLeft, Loader2, Menu } from "lucide-react";
@@ -9,7 +10,7 @@ import { useShowThreads } from "@/lib/thread-preferences";
 import { useWelcomeViewer } from "@/components/onboarding/welcome-viewer";
 import { PageViewerContext } from "@/lib/cloud-sign-in";
 import {
-  LazyAppNotices, LazyConversationShareDialogs, LazyFirstConversationTour, LazyGuidedTour,
+  LazyAppNotices, LazyCliUpdateCorner, LazyConversationShareDialogs, LazyFirstConversationTour, LazyGuidedTour,
   LazyMausBotWelcome, LazyPublishTemplateHost, LazyWelcomeGate,
 } from "@/components/lazy-overlays";
 import { NewBotNameHost } from "@/components/NewBotName";
@@ -474,6 +475,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
     <HomeLine />
     <LazyAppNotices quiet={paletteOpen || drawerOpen || Boolean(localVmWorkspaceBotId)} viewer={viewer} />
     <CliLoginCard />
+    <LazyCliUpdateCorner />
     <ExtensionLoginCard />
   </>;
   return (
@@ -665,7 +667,9 @@ function Application() {
         <AppLoadSignal />
         <ServerPrivacy />
         <ThreadRefsProvider>
-          <PageViewerContext value={viewer}><Shell viewer={viewer} /></PageViewerContext>
+          <CliUpdatesProvider>
+            <PageViewerContext value={viewer}><Shell viewer={viewer} /></PageViewerContext>
+          </CliUpdatesProvider>
         </ThreadRefsProvider>
         <LazyWelcomeGate viewer={viewer} />
         {!LOCAL_ONLY && <LazyMausBotWelcome viewer={viewer} />}

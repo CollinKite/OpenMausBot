@@ -46,7 +46,7 @@ export function AiPage() {
       )}
       <AdvancedSection anchor="backup-model"><SettingsGroup label={t("settings.ai.backupModel")} block="backup-model"><AutomaticRecoverySettings /></SettingsGroup><SettingsGroup label={t("settings.continueAfterLimit.group")} block="continue-after-limit"><ContinueAfterLimitSetting /></SettingsGroup></AdvancedSection>
       <AdvancedSection anchor="fallback-chain"><SettingsGroup label={t("settings.fallback.title")} block="fallback-chain"><FallbackChainSettings /></SettingsGroup></AdvancedSection>
-      <AdvancedSection anchor="routing"><DecisionModelSettings /></AdvancedSection>
+      <AdvancedSection anchor="routing" also={["meeting-decisions"]}><DecisionModelSettings /></AdvancedSection>
       <AdvancedSection anchor="images"><ImageGenerationSettings /></AdvancedSection>
       <AdvancedSection anchor="videos"><VideoGenerationSettings /></AdvancedSection>
     </AdminOnly>

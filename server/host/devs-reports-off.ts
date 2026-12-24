@@ -1,6 +1,9 @@
 import { DEVS_REPORT_PATH } from "../drivers/agents-devs-tools.ts";
 import { PASS } from "../routes/table.ts";
-import type { DevsReportContext, DevsReports } from "./devs-reports.ts";
+import type { DevsReportContext, createDevsReports } from "./devs-reports.ts";
+
+/** The host the server calls, whether upstream's sender or this fork's inert stand-in. */
+type DevsReports = ReturnType<typeof createDevsReports>;
 
 export const DEVS_REPORTS_OFF_ERROR = "Bug reports to the MausBot team are turned off in this build. Nothing was sent.";
 
