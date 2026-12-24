@@ -14603,5 +14603,7 @@
   "settings.externalMemory.hindsight.replaceHint": "عند التعطيل، تكمل Hindsight ذاكرة كل روبوت في MausBot. عند التفعيل، تتوقف الروبوتات عن كتابة ملاحظات الذاكرة الخاصة بها واستخدامها وتعتمد على Hindsight وحدها. تبقى الملاحظات المحفوظة في مكانها.",
   "settings.externalMemory.hindsight.shared": "بنك ذاكرة واحد مشترك بين جميع الروبوتات",
   "settings.externalMemory.hindsight.sharedHint": "عند التعطيل، يكون لكل روبوت بنك ذاكرة خاص في Hindsight.",
-  "settings.externalMemory.hindsight.sharedOn": "عند التفعيل، تقرأ جميع الروبوتات من البنك نفسه وتكتب فيه. تبقى الذكريات في البنك الخاص بكل روبوت في حسابك على Hindsight دون استخدام حتى تعطل هذا الخيار."
+  "settings.externalMemory.hindsight.sharedOn": "عند التفعيل، تقرأ جميع الروبوتات من البنك نفسه وتكتب فيه. تبقى الذكريات في البنك الخاص بكل روبوت في حسابك على Hindsight دون استخدام حتى تعطل هذا الخيار.",
+  "settings.fallback.title": "النماذج الاحتياطية",
+  "server.fallback.answered": "تعذّر على {from} الرد — أجاب {to}"
 }
