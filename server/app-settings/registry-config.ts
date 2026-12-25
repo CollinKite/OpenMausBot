@@ -52,10 +52,10 @@ export function configEntries(deps: Pick<RegistryDeps, "cfg" | "saveConfig" | "b
 
   return [
     section({
-      id: "ai.backupModel", label: "Automatic recovery", help: "When a bot's engine fails before any work starts, try once more on a backup model.", where: "backup-model",
+      id: "ai.backupModel", label: "Automatic recovery", help: "Use this default for startup failures, usage limits or exhausted credits. A bot with its own backup list uses that list instead.", where: "backup-model",
       synonyms: ["backup model", "fallback", "recovery", "automatic recovery"], value: F.automaticRecovery.unwrap(), allowed: '{"enabled":false} or {"enabled":true,"backup":{"instanceId","model"}} from list_models',
       current: () => cfg().automaticRecovery ?? { enabled: false }, patch: (automaticRecovery) => ({ automaticRecovery }),
-      says: ({ enabled, backup }) => (enabled && backup ? `Turn on automatic recovery: a bot whose engine fails before any work starts tries once more on ${backup.instanceId} / ${backup.model}` : "Turn off automatic recovery"),
+      says: ({ enabled, backup }) => (enabled && backup ? `Set ${backup.instanceId} / ${backup.model} as the default backup for bots without their own backup list` : "Turn off automatic recovery"),
     }),
     section({
       id: "ai.fallbackChain", label: "Fallback models", help: "When a turn fails, retry that one message on the next model in an ordered list.", where: "fallback-chain",

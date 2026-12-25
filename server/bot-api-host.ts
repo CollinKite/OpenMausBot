@@ -9,6 +9,7 @@
 // thread is fenced like any other API thread, and the key can't go on in it.
 import { z } from "zod";
 import { DATA_DIR } from "./config.ts";
+import { runFailure } from "./platform/failure.ts";
 import { createPlatformHost } from "./platform/host.ts";
 import { registerTenantSources } from "./license-tenants.ts";
 import { PlatformError, refuse } from "./platform/actions.ts";
@@ -446,7 +447,7 @@ export function createBotApiHost(deps: BotApiHostDeps) {
       if (pendingCard(segment)) return { status: "operator_required" };
       if (deps.threadBusy(botId, thread) && lines.findLast(line => line.role === "user")?.id === messageId) return { status: "running" };
       const reply = replyText(segment);
-      return reply ? { status: "completed", reply } : { status: "failed" };
+      return reply ? { status: "completed", reply } : { status: "failed", failure: runFailure(segment) };
     },
     async cancel(botId, thread, messageId) {
       if (!deps.stopPlatformTurn || deps.store.messagesFor(thread).findLast(line => line.role === "user")?.id !== messageId) {
@@ -638,7 +639,8 @@ export function createBotApiHost(deps: BotApiHostDeps) {
         const parsed = z.strictObject({ action: z.enum(["enable", "rotate", "disable", "recover"]), tenant: z.string().regex(/^[A-Za-z0-9_-]{1,96}$/).optional() }).safeParse(await readBody(req));
         if (!parsed.success) return answer(res, 400, { error: "invalid_request" });
         const { action } = parsed.data;
-        if (action !== "disable" && (!included() || !deps.canConfine(botId))) return answer(res, 403, { error: "unavailable" });
+        if (action !== "disable" && !included()) return answer(res, 403, { error: "unavailable" });
+        if (action !== "disable" && !deps.canConfine(botId)) return answer(res, 403, { error: "unavailable", message: CANNOT_CONFINE });
         res.setHeader("Cache-Control", "no-store");
         try {
           const result = platform.configure(botId, action, minter(auth), parsed.data.tenant);
