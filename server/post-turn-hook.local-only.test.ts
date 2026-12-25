@@ -1,6 +1,6 @@
 // Local-only fork: upstream's post-turn usage hook (config.json `postTurnHook`) stops while Off the grid is on, and the
-// fork keeps Off the grid always on, so no turn's usage record is ever POSTed anywhere. This is why upstream's
-// server/usage-ledger-api.test.ts hook cases fail on the fork: they launch a real server, so no mock reaches it.
+// fork keeps Off the grid always on, so no turn's usage record is ever POSTed anywhere. usage-ledger-api.test.ts
+// checks the same against a real server.
 // Runs with the real LOCAL_ONLY flag.
 import { afterEach, describe, expect, it, vi } from "vitest";
 

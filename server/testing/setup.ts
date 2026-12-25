@@ -10,6 +10,9 @@ import { noHostContainerEnv } from "./container-env.ts";
 
 // Every server and fake CLI a test starts compiles the same TypeScript again; a cache shared by all of a run's workers
 // keeps the compiled code (keyed by its source, so a changed file or a clock hook's rewrite compiles afresh).
+// Product code judges folders and ssh configs by mode. A developer's umask 002 would make the ones a test creates
+// group-writable, which CI's never are.
+process.umask(0o022);
 process.env.NODE_COMPILE_CACHE ??= join(tmpdir(), "omb-node-compile-cache");
 const home = mkdtempSync(join(tmpdir(), "omb-test-home-"));
 process.env.HOME = home;

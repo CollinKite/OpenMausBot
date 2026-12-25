@@ -179,6 +179,8 @@ describe("the boxed VPS computer's host-side proxy", () => {
   it("calls act in order on the one desktop", async () => {
     serve("slow", ["slow"]);
     const first = call("tools/call", { name: "screenshot" }, 10);
+    // The shim posts concurrently, so send the second once the first is in the desktop's queue.
+    await until(() => turns.length, (arrived: number) => arrived >= 1);
     const second = call("tools/call", { name: "get_screen_size" }, 11);
     await expect(first).resolves.toMatchObject({ result: { content: [{ text: "did screenshot #1 on slow" }] } });
     await expect(second).resolves.toMatchObject({ result: { content: [{ text: "did get_screen_size #2 on slow" }] } });
