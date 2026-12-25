@@ -39,7 +39,6 @@ it("focuses a fork search hit without selecting or switching the main conversati
     type: "focusMessage", threadId: "fork", messageId: "copied", matchText: "Matching",
   }));
   expect(fixture.navigate).not.toHaveBeenCalled();
-  expect(fixture.dispatch).toHaveBeenCalledWith({ type: "focusMessage", threadId: "fork", messageId: "copied", matchText: "Matching" });
   await act(async () => root.unmount());
   host.remove();
 });

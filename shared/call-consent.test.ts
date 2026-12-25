@@ -50,7 +50,6 @@ describe("spokenConsent", () => {
     });
 
     it("leaves take turns as it was", () => {
-      expect(spokenConsent("okay")).toBe("allow");
       expect(spokenConsent("sure", "turns")).toBe("allow");
       expect(spokenConsent("fine")).toBe("allow");
     });

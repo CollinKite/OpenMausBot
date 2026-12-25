@@ -87,7 +87,6 @@ describe("RepeatStreak", () => {
 
   it("ends at a success: fail, fail, succeed, fail, fail is never five in a row", () => {
     const r = rig();
-    expect(SUCCEEDED).toBeNull();
     expect([SAME, SAME, SUCCEEDED, SAME, SAME].map((failure) => r.run("pnpm test", failure))).toEqual([1, 2, null, 1, 2]);
     // another command succeeding ends it just the same
     expect(r.run("git status", SUCCEEDED)).toBeNull();

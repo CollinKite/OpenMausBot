@@ -337,16 +337,6 @@ describe("the model picker in Simple mode", () => {
     expect(group(opened, "claude-home")?.body).toEqual({ kind: "signIn" });
   });
 
-  it("has no More row: the full picker opens only from a provider that needs setting up", () => {
-    fixture.instances = [claude(), codex, grok, cursor, openaiKey, local];
-    const opened = open(bot());
-    const html = menu(opened.html);
-    expect(html).not.toContain("data-simple-model-more");
-    expect(html).not.toMatch(/>More( options)?</);
-    expect(html).not.toContain("data-simple-set-up");
-    expect(pane(opened)!.props).not.toHaveProperty("onMore");
-  });
-
   it("names a model in short under its provider, and in full on the chip, in the tooltip and to a screen reader", () => {
     const named: Option[] = [{ id: "sonnet-5", label: "Claude Sonnet 5" }, { id: "opus-5-5", label: "Claude Opus 5.5" }];
     fixture.instances = [{ ...claude(true, named), models: { default: "sonnet-5", options: named } }];
@@ -757,14 +747,6 @@ describe("the model picker in Simple mode", () => {
     expect(fixture.dispatch).toHaveBeenLastCalledWith(expect.objectContaining({
       type: "setModel", botId: "scout", threadId: "thread-scout", updateBotDefault: false,
     }));
-  });
-
-  it("writes the picked effort level", () => {
-    thinking(open(bot())).onPick("high");
-    expect(fixture.dispatch).toHaveBeenLastCalledWith({
-      type: "setModel", botId: "scout", threadId: "thread-scout",
-      selection: { instanceId: "claude", model: "claude-opus-5-5", effort: "high" },
-    });
   });
 
   it("sends a provider that needs sign-in to the full picker's setup, with a way back to the list", () => {

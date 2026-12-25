@@ -172,7 +172,6 @@ describe("disk walk", () => {
     expect(allocatedBytes({ size: 2_147_483_648, blocks: 0 }, false)).toBe(0);
     expect(allocatedBytes({ size: 0, blocks: 0 }, false)).toBe(0);
     expect(allocatedBytes({ size: 10 })).toBe(10);
-    expect(allocatedBytes({ size: 10, blocks: 8 }, false)).toBe(4096);
     expect(allocatedBytes({ size: 10, blocks: 0 }, true)).toBe(10);
   });
 

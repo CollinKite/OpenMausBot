@@ -32,8 +32,6 @@ describe("what a duplicated bot is created with", () => {
   it("carries every restriction together, in the one request that creates the copy", () => {
     const source = { visibility: "admins" as const, toolScope: { allow: [] }, helperModel: false };
     expect(restrictedCopyRequest(source)).toEqual({ visibility: "admins", settings: { toolScope: { allow: [] }, helperModel: false } });
-    // what the request body looks like on the wire
-    expect(JSON.parse(JSON.stringify(restrictedCopyRequest(source)))).toEqual({ visibility: "admins", settings: { toolScope: { allow: [] }, helperModel: false } });
   });
 
   it("keeps a copy of a VPS bot on its source's own server, and on the default when the source has none", () => {

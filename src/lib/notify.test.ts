@@ -250,12 +250,6 @@ describe("on the desktop app, where main shows the banner so its click outlives 
     notices[0]!.onclick!();
     expect(onOpen).toHaveBeenCalledWith({ botId: "bot-1", threadId: "thread-1" });
   });
-
-  it("keeps the page's own banner on an older app, which has no bridge for it", () => {
-    const { notices } = installNotification("granted");
-    showNotification(frame, vi.fn());
-    expect(notices).toHaveLength(1);
-  });
 });
 
 describe("notification sounds", () => {

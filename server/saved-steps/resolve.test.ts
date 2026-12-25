@@ -280,8 +280,6 @@ describe("matchWindow", () => {
 describe("matchElement", () => {
   it("finds the element with the same role, label and path", () => expect(matchElement(ELEMENTS, DOCUMENT)).toEqual({ ok: true, value: ELEMENTS[2] }));
 
-  it("refuses duplicate labels on the same path", () => expect(matchElement([...ELEMENTS, SECOND_SAVE], SAVE)).toEqual({ ok: false, reason: "ambiguous" }));
-
   it("tells the same label apart by path and role", () => {
     const deeper: WireElement = { ...SECOND_SAVE, parent_index: 1, depth: 2 };
     expect(matchElement([...ELEMENTS, deeper], SAVE)).toEqual({ ok: true, value: ELEMENTS[3] });

@@ -13,6 +13,5 @@ describe("isScheduledRun", () => {
 
   it("keeps a check's run out of the schedule's occurrences", () => {
     expect(isOccurrenceRun({ manual: false, triggerSource: "schedule", checkKey: "k" })).toBe(false);
-    expect(isScheduledRun({ manual: false, triggerSource: "schedule" })).toBe(true);
   });
 });

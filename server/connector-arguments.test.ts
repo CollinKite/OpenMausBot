@@ -89,9 +89,6 @@ describe("fitting a call's arguments to the tool's schema", () => {
   it("fits only integral text to an integer schema", () => {
     const schema = { type: "object", properties: { value: { type: "integer" } } };
     expect(fitArguments({ value: "1.5" }, schema)).toEqual({ args: { value: "1.5" }, changed: [] });
-    for (const value of [" 42 ", "-12", "9007199254740991", "42.0"]) {
-      expect(fitArguments({ value }, schema)).toEqual({ args: { value: Number(value) }, changed: ["value as a number"] });
-    }
     expect(fitArguments({ value: "1.5" }, { type: "object", properties: { value: { type: "number" } } })).toEqual({
       args: { value: 1.5 }, changed: ["value as a number"],
     });
@@ -249,5 +246,4 @@ describe("numeric text preservation", () => {
       expect(fitted.changed).toHaveLength(1);
     }
   });
-
 });

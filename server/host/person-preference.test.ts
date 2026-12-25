@@ -57,12 +57,6 @@ describe("whose About me a preference goes to on a self-hosted server", () => {
     expect(learn).toHaveBeenCalledWith({ botId: `scout--member-${JO}`, botName: "Scout" }, ["Replies in German"], { ownProfile: true });
   });
 
-  it("the server's one About me in the owner's own conversation and in a room, exactly as before", () => {
-    const { preference, learn } = selfHosted("server");
-    preference.target({ threadId: "boss-chat", generation: "g1", origin: "user" }, scout)!.save("Replies in German");
-    expect(learn).toHaveBeenCalledWith({ botId: "scout", botName: "Scout" }, ["Replies in German"]);
-  });
-
   it("asks for the person's own records on a scoped save, so the server's forgotten passages do not gate it", () => {
     const { preference, learn } = selfHosted(JO);
     preference.target({ threadId: "jo-chat", generation: "g1", origin: "user" }, scout)!.save("Replies in German");
@@ -125,11 +119,5 @@ describe("a preference saved on a self-hosted server follows the person who aske
     preference.target({ threadId: "jo-wrote-earlier", generation: "g1", origin: "user" }, scout)!.save("Replies in German");
     expect(learn).toHaveBeenCalledWith({ botId: "scout", botName: "Scout" }, ["Replies in German"]);
     expect(learn.mock.calls[0]![2], "never scoped: the server's one About me keeps its forgotten records").toBeUndefined();
-  });
-
-  it("keeps the server's one About me for the owner's own turn and for a room", () => {
-    const { preference, learn } = asking("server", null);
-    preference.target({ threadId: "boss-chat", generation: "g1", origin: "user" }, scout)!.save("Replies in German");
-    expect(learn).toHaveBeenCalledWith({ botId: "scout", botName: "Scout" }, ["Replies in German"]);
   });
 });

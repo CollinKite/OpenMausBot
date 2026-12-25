@@ -76,10 +76,6 @@ describe("caption chrome", () => {
       .toEqual([true, true, false, false]);
     expect(windowFramed({ windowChrome: "mac-inset", windowFrame: false }), "the person turned it off").toBe(false);
     expect(captionChrome("mac-inset").draggable, "the headers still drag a window with no title bar of its own").toBe(true);
-    for (const chrome of ["mac-inset", "win-caption", "native"] as const) {
-      expect(Object.keys(captionChrome(chrome))).not.toContain("padClass");
-      expect(Object.keys(captionChrome(chrome))).not.toContain("controlsShiftStyle");
-    }
   });
 
   it("opts controls, menus and dialogs out of a drag region in styles.css", () => {

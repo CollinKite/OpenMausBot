@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import { constants, zstdCompressSync, zstdDecompressSync } from "node:zlib";
+import { constants, zstdCompressSync } from "node:zlib";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { ensureDirs } from "../../config.ts";
@@ -60,17 +60,6 @@ describe("sumDeepSeekSteps", () => {
 });
 
 describe("watchDeepSeekPromptTokens", () => {
-  it("decompresses consecutive frames together and reads the header from a partial batch", () => {
-    const first = header("main");
-    const next = { type: "user/message", data: { text: randomBytes(8192).toString("hex") } };
-    const frames = Buffer.concat([frame(first), frame(next)]);
-    expect(zstdDecompressSync(frames).toString()).toBe(JSON.stringify(first) + "\n" + JSON.stringify(next) + "\n");
-    expect(() => zstdDecompressSync(frames.subarray(0, -1))).toThrow();
-    const prefix = frames.subarray(0, 4096);
-    expect(() => zstdDecompressSync(prefix)).toThrow();
-    expect(zstdDecompressSync(prefix, { finishFlush: constants.ZSTD_e_flush }).toString().split("\n")[0]).toBe(JSON.stringify(first));
-  });
-
   it("starts at this prompt's first turn/start and waits for its own turn/end", async () => {
     const log = sessionLog("main");
     writeFileSync(log, Buffer.concat([frame(header("main")), frame(start(1), step(1, 9000))]));

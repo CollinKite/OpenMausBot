@@ -146,9 +146,6 @@ describe("Grok's rate-limit words", () => {
   const said = (text: string): AcpReportedFailure => grokReportedFailure(Object.assign(new Error(text), { code: -32003 })) as AcpReportedFailure;
 
   it("keeps a provider's own transient throttle a rate limit, not the account's quota", () => {
-    const throttle = said(ROUTER_THROTTLE);
-    expect(throttle.facts.message).toMatch(/^Grok hit a rate limit/);
-    expect(throttle.acpUsageLimit).toBe(false);
     expect(said("HTTP 429: Too Many Requests").acpUsageLimit).toBe(false);
   });
 

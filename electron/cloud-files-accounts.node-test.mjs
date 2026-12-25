@@ -10,7 +10,6 @@ const scratch = (t) => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), "omb-
 test("the first account keeps Files' folder as it was; another gets one of its own", (t) => {
   const root = scratch(t);
   assert.equal(filesFolderOf(root, "acct-a"), root, "an upgrade changes nothing for the account that set Files up");
-  assert.equal(filesFolderOf(root, "acct-a"), root);
   const b = filesFolderOf(root, "acct-b");
   assert.notEqual(b, root);
   assert.ok(b.startsWith(path.join(root, "accounts")));

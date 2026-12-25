@@ -295,7 +295,6 @@ describe("readRecentLines", () => {
     expect(wanted.lines.at(-1)).toMatchObject({ eventId: "latest" });
     expect(wanted.lines).toHaveLength(300);
     // Every read stayed inside the tail budget: the whole-file count scan never ran.
-    expect(readSync.at.every((position) => position >= 0 && readSync.at.length > 0)).toBe(true);
     expect(readSync.at).not.toContain(0);
   });
 

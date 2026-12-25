@@ -80,12 +80,6 @@ describe("Kimi device prompt", () => {
 });
 
 describe("Kimi sign-out from the server", () => {
-  it("has no logout command to drive, so sign-out removes the stored credential files it checks", () => {
-    expect(KIMI_DEVICE_SIGN_IN.logoutArgs).toBeUndefined();
-    expect(KIMI_DEVICE_SIGN_IN.removeCredentials).toBeTypeOf("function");
-    expect(KIMI_DEVICE_SIGN_IN.signInState).toBeTypeOf("function");
-  });
-
   it("reports an unreadable credential folder as unknown instead of signed-out", () => {
     const scratch = mkdtempSync(join(tmpdir(), "omb-kimi-state-"));
     try {

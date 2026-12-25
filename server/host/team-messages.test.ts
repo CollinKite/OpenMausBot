@@ -359,6 +359,5 @@ describe("what a bot is told", () => {
     expect(own).toContain("already reached Bob's inbox by itself");
     expect(f.team.prompt("scout", "cleo-private", false)).toBe("");
     expect(f.audiences.get("ben-private")).toBe(memberAudience(key(BEN.email)));
-    expect(CARL.leftAt).toBe(5);
   });
 });

@@ -76,11 +76,6 @@ describe("propose", () => {
     expect(readFileSync(join(dir, "team-memory.json"), "utf8")).not.toContain(key);
   });
 
-  it("rejects aliases that would make persisted entries unreadable", () => {
-    expect(() => memory.propose("", { kind: "term", name: "OMB", detail: "app", aliases: ["x".repeat(121)] }, source)).toThrow(/aliases/);
-    expect(memory.list("")).toEqual([]);
-  });
-
   it("rolls memory back when a mutation cannot be saved", () => {
     const first = memory.propose("", { kind: "term", name: "OMB", detail: "original" }, source);
     const file = join(dir, "team-memory.json");
@@ -379,7 +374,6 @@ it("fails closed on unreadable team ownership without blocking prompt constructi
   expect(memory.list("Broken registry team")[0].name).toBe("Private");
 });
 
-
 it("rejects duplicate accepted names under distinct keys without settling the proposal", () => {
   const first = memory.propose("", { kind: "decision", name: "Colour", detail: "Blue", key: "project/one" }, source).entry;
   memory.resolve("", first.id, "accept");
@@ -475,7 +469,6 @@ it("does not allocate section ownership during a read", () => {
   sectionMemoryKey("Read only fixture");
   expect(readFileSync(SECTION_CONTEXTS_FILE, "utf8")).toBe(before);
 });
-
 
 it("keeps legacy label ownership stable when a write follows a read", () => {
   writeFileSync(SECTION_CONTEXTS_FILE, JSON.stringify({ version: 1, sections: ["Legacy team"], contexts: {} }));

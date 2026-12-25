@@ -232,7 +232,6 @@ describe("Tools header", () => {
 
   it("keeps the guided tour's tools anchor on the header and rows together", () => {
     fixture.advanced = true;
-    expect(render("comfortable").html).toContain('data-tour="tools"');
     expect(render("comfortable", { collapsed: true }).html).toContain('data-tour="tools"');
   });
 });

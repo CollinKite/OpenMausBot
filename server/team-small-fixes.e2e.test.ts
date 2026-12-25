@@ -233,7 +233,6 @@ it("a question left for a day is said in the person's own inbox chat, once the c
   const bots = async () => (await team.as(mira, "GET", "/api/bots")).body.bots as Array<Bot & { defaultBot?: unknown; tasks?: Array<{ threadId: string; inbox?: true; openAsks?: number }> }>;
   // A User's own MausBot: no crown and no Chief's powers.
   const own = (await bots()).find((bot) => bot.defaultBot) as Bot & { chiefOfStaff?: boolean };
-  expect(MIRA.role).toBe("member");
   expect(own.chiefOfStaff).toBeFalsy();
   const saidLine = "Reporter still waits on your answer about the build, since yesterday.";
   plan({

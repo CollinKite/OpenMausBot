@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createThreadPrefetch, PREFETCH_AT_ONCE, PREFETCH_DELAY_MS, PREFETCH_KEEP_MS, PREFETCH_MAX_PAGES, type PrefetchedPage } from "./thread-prefetch";
+import { createThreadPrefetch, PREFETCH_AT_ONCE, PREFETCH_DELAY_MS, PREFETCH_MAX_PAGES, type PrefetchedPage } from "./thread-prefetch";
 import { mayReadAhead, ownerMayReadAhead } from "./use-thread-prefetch";
 import { initialState, type AppState, type Bot } from "./store";
 
@@ -86,7 +86,6 @@ describe("reading a conversation ahead", () => {
     expect(prefetch.peek(`t${PREFETCH_MAX_PAGES + 1}`)).toBeDefined();
     setClock(10_000_000);
     expect(prefetch.peek(`t${PREFETCH_MAX_PAGES + 1}`)).toBeUndefined();
-    expect(PREFETCH_KEEP_MS).toBeLessThan(10_000_000);
   });
 
   it("asks nothing where reading ahead is not allowed", () => {

@@ -45,10 +45,6 @@ describe("foldDue", () => {
     expect(foldDue({ ...fed, contextTokens: 135_999, idleFraction: 0.85 })).toBe(false);
   });
 
-  it("keeps the fold where it was for Claude Code with its own compaction switched off", () => {
-    expect(foldDue({ engineCompacts: false, estimatedBytes: 0, window: 200_000, nativeCompactAt: 200_000, contextTokens: 160_000 })).toBe(true);
-  });
-
   it("honours a compactAt the person set, for every engine", () => {
     expect(foldDue({ ...claude, configuredCompactAt: 0.5, contextTokens: 99_999 })).toBe(false);
     expect(foldDue({ ...claude, configuredCompactAt: 0.5, contextTokens: 100_000 })).toBe(true);

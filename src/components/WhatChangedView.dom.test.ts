@@ -96,7 +96,6 @@ describe("the What changed control", () => {
     await act(async () => [...host.querySelectorAll("button")].find((button) => button.textContent === "What changed")!.click());
     await until(() => expect(document.querySelector("dialog h2")?.textContent).toBe("What changed in chapter-edited.md"));
     await until(() => expect(document.querySelector("dialog [role=status]")?.textContent).toBe("Changed 1 · Added 1"));
-    expect(document.querySelector("dialog [role=status]")?.textContent).toBe("Changed 1 · Added 1");
     await act(async () => root.render(createElement(StoreContext.Provider, { value: state([{ ...person, text: "Improve the dialogue" }, returned]) }, gallery())));
     expect(labels()).not.toContain("What changed");
     await act(async () => root.render(gallery()));

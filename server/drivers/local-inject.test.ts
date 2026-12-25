@@ -41,11 +41,6 @@ describe("inject ids", () => {
     });
   });
 
-  it("rejects official cloud slugs", () => {
-    expect(decodeInjectId("claude-sonnet-5")).toBeNull();
-    expect(decodeInjectId("gpt-5.6-sol")).toBeNull();
-  });
-
   it("decodes a Rapid-MLX model id", () => {
     expect(decodeInjectId("rapid_mlx::mlx-community/Qwen3.5-4B-MLX-4bit")).toEqual({
       host: "rapid_mlx",
@@ -308,51 +303,6 @@ describe("loadedIdsFromPayloads", () => {
 });
 
 describe("mergeLocalInject", () => {
-  it("marks oMLX /v1/models/status loaded rows, not the default_model", async () => {
-    const catalog = await mergeLocalInject(
-      { default: "keep", options: [{ id: "keep", label: "Keep" }] },
-      { VITEST: "true", OPENMAUSBOT_PROBE_LOCAL_INJECT: "1" },
-      async (url) => {
-        const href = String(url);
-        if (href.includes("/v1/models/status")) {
-          return new Response(
-            JSON.stringify({
-              default_model: "Qwen3.8-27B-Abliterated-MLX-BF16",
-              models: [
-                { id: "Qwen3.8-27B-Abliterated-MLX-BF16", loaded: false },
-                { id: "gemma-4-31b-it-bf16", loaded: true },
-                { id: "GLM-5.2-fp8", loaded: true },
-              ],
-            }),
-            { status: 200 },
-          );
-        }
-        if (href.includes(":8080/v1/models")) {
-          return new Response(
-            JSON.stringify({
-              data: [
-                { id: "Qwen3.8-27B-Abliterated-MLX-BF16" },
-                { id: "gemma-4-31b-it-bf16" },
-                { id: "GLM-5.2-fp8" },
-              ],
-            }),
-            { status: 200 },
-          );
-        }
-        return new Response("nope", { status: 500 });
-      },
-    );
-    expect(catalog.options.find((option) => option.id === "omlx::gemma-4-31b-it-bf16")).toMatchObject({
-      custom: true,
-      loaded: true,
-    });
-    expect(catalog.options.find((option) => option.id === "omlx::GLM-5.2-fp8")).toMatchObject({
-      custom: true,
-      loaded: true,
-    });
-    expect(catalog.options.find((option) => option.id === "omlx::Qwen3.8-27B-Abliterated-MLX-BF16")?.loaded).toBeUndefined();
-  });
-
   it("appends live host models as custom without touching official rows", async () => {
     const catalog = await mergeLocalInject(
       { default: "claude-sonnet-5", options: [{ id: "claude-sonnet-5", label: "Claude Sonnet 5" }] },

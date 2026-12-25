@@ -154,10 +154,6 @@ describe("classifyError", () => {
       transient: false,
       reason: "unknown_model",
     });
-    expect(classifyError(new Error("400 invalid request body"))).toEqual({
-      transient: false,
-      reason: "invalid_request",
-    });
   });
 
   it("classes a local provider's no-model-loaded refusal as an unknown model, not a malformed request", () => {

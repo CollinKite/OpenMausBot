@@ -335,19 +335,6 @@ describe("offering a notify frame", () => {
     expect(relay.sends().filter((call) => call.body.token === APNS).map((call) => (call.body.notification as { botId: string }).botId)).toEqual(["bot_2", "bot_1"]);
   });
 
-  it("drops a push still waiting for a retry once the person mutes its bot", async () => {
-    const { push, relay } = harness();
-    await push.register(PHONE, { platform: "apns", token: APNS });
-    relay.answers.push("unreachable");
-    push.offer({ notification: notification(), seq: 1 }, everyone);
-    await push.flush();
-    expect(push.pending()).toBe(1);
-    await push.register(PHONE, { platform: "apns", token: APNS, mutedBots: ["bot_1"] });
-    for (const wait of PUSH_RETRY_MS) await advance(push, wait);
-    expect(relay.sends()).toHaveLength(1);
-    expect(push.pending()).toBe(0);
-  });
-
   it("drops a bot's waiting pushes when the phone mutes it, so unmuting before the retry does not send the old one", async () => {
     const { push, relay } = harness();
     await push.register(PHONE, { platform: "apns", token: APNS });

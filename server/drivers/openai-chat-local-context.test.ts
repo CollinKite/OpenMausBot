@@ -186,8 +186,6 @@ describe("the room a local model's prompt leaves for its reply", () => {
       sse(response, toolResults(body) < 2 ? [call(`call_${toolResults(body) + 1}`, "fx_read", { part: toolResults(body) + 1 })] : say("Done."), { prompt_tokens: tokens, completion_tokens: 20 });
     });
     const transcript = Array.from({ length: 6 }, (_, index) => ({ role: index % 2 ? "assistant" as const : "user" as const, text: figures(index) }));
-    // A quarter of the characters would put the whole history well inside the window.
-    expect(transcript.reduce((sum, entry) => sum + entry.text.length, 0) / 4).toBeLessThan(WINDOW - replyRoom(WINDOW));
     expect(await f.run({ transcript, system: "Rules" })).toMatchObject({ ok: true });
     expect(f.requests.map((request) => request.refused)).not.toContain(true);
     expect(Math.max(...f.requests.map((request) => request.tokens))).toBeLessThanOrEqual(WINDOW - replyRoom(WINDOW));

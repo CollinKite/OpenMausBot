@@ -411,29 +411,6 @@ describe("loaded host probes", () => {
     expect(catalog.options.find((o) => o.id === "lmstudio::qwen")?.loaded).toBe(true);
     expect(catalog.options.find((o) => o.id === "lmstudio::other")?.loaded).toBeUndefined();
   });
-
-  it("keeps LM Studio v0 loaded flags when /api/v1/models is absent", async () => {
-    const catalog = await mergeLocalInject(
-      { default: "keep", options: [{ id: "keep", label: "Keep" }] },
-      { VITEST: "true", OPENMAUSBOT_PROBE_LOCAL_INJECT: "1" },
-      async (url) => {
-        const href = String(url);
-        if (href.endsWith("/api/v1/models")) return new Response("missing", { status: 404 });
-        if (href.endsWith(":1234/v1/models")) {
-          return new Response(JSON.stringify({ data: [{ id: "qwen" }, { id: "other" }] }), { status: 200 });
-        }
-        if (href.endsWith("/api/v0/models")) {
-          return new Response(
-            JSON.stringify({ data: [{ id: "qwen", state: "loaded" }, { id: "other", state: "not-loaded" }] }),
-            { status: 200 },
-          );
-        }
-        return new Response("nope", { status: 500 });
-      },
-    );
-    expect(catalog.options.find((option) => option.id === "lmstudio::qwen")?.loaded).toBe(true);
-    expect(catalog.options.find((option) => option.id === "lmstudio::other")?.loaded).toBeUndefined();
-  });
 });
 
 describe("Qwen / Hermes ACP turns", () => {

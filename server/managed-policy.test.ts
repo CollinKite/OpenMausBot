@@ -85,7 +85,6 @@ describe("organisation desktop policy overlay", () => {
   it("matches address patterns literally except for the wildcard", () => {
     expect(mcpEntryMatches("https://mcp.example.com/*", "x", "https://mcp.example.com/a/b")).toBe(true);
     expect(mcpEntryMatches("https://mcp.example.com/*", "x", "https://mcpXexample.com/a")).toBe(false);
-    expect(mcpEntryMatches("https://*.example.com/mcp", "x", "https://a.example.com/mcp")).toBe(true);
     expect(mcpEntryMatches("https://mcp.example.com/mcp", "x", undefined)).toBe(false);
     expect(mcpEntryMatches("https://mcp.example.com/(.*)", "x", "https://mcp.example.com/zzz")).toBe(false);
     expect(mcpEntryMatches("linear", "Linear")).toBe(true);

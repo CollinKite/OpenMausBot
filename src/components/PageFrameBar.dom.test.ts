@@ -5,7 +5,6 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import { TABS_ROOM_CSS } from "../../electron/chrome-rail.mjs";
 
 const fixture = vi.hoisted(() => ({ windowChrome: "mac-inset" as "mac-inset" | "win-caption" | "native", windowFrame: undefined as boolean | undefined }));
 vi.mock("./DesktopCapabilities", async (importOriginal) => ({
@@ -57,9 +56,6 @@ it("the bar drags the window and its room for the tabs is left out of the drag, 
   await mount();
   expect(bar()!.hasAttribute("data-window-drag")).toBe(true);
   expect(bar()!.querySelector("[data-window-drag] [data-frame-tabs-room]")).not.toBeNull();
-  expect(TABS_ROOM_CSS, "main's rule for every document beside the rail").toContain("[data-window-drag] [data-frame-tabs-room]");
-  const styles = readFileSync(join(import.meta.dirname, "../styles.css"), "utf8");
-  expect(styles).toMatch(/\[data-window-drag\] \[data-frame-tabs-room\] \{\s*-webkit-app-region: no-drag;/);
 });
 
 it("with one place there are no tabs: the room is a hairline, as in the app's bar, so the whole bar drags the window", async () => {

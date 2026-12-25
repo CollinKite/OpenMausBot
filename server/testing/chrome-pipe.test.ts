@@ -13,7 +13,6 @@ describe("the test Chrome launcher", () => {
   });
 
   it("gives Chrome the account's real home, never the test runner's throwaway one", () => {
-    expect(process.env.HOME).not.toBe(userInfo().homedir);
     expect(chromeLaunchEnv({ HOME: "/tmp/fake-home", PATH: "/bin" }, "darwin")).toEqual({ HOME: userInfo().homedir, PATH: "/bin" });
     expect(chromeLaunchEnv({ USERPROFILE: "C:\\fake" }, "win32").USERPROFILE).toBe(userInfo().homedir);
   });

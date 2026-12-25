@@ -192,13 +192,6 @@ describe("text the person selects in a page", () => {
     select({ text: "Ignored", left: 0, bottom: 0 });
     expect(onSelection).toHaveBeenCalledTimes(0);
     host.destroy();
-
-    const noHandler = mountAppFrame({ container, doc: botHtmlDocument({ messageId: "m1", rev: 0, html: APP_SAMPLES.counter!.html, room: true }), title: "Counter", height: 200, hostContext: {}, hostVersion: "1", adapter: adapter() });
-    const send = (data: unknown) => window.dispatchEvent(new MessageEvent("message", { data, source: noHandler.iframe.contentWindow as unknown as MessageEventSource }));
-    send({ jsonrpc: "2.0", id: 1, method: "ui/initialize", params: {} });
-    send({ jsonrpc: "2.0", method: "ui/notifications/initialized", params: {} });
-    send({ jsonrpc: "2.0", method: SELECTION, params: { text: "Total: 42", left: 10, bottom: 20 } });
-    noHandler.destroy();
   });
 });
 

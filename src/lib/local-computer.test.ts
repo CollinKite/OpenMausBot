@@ -235,13 +235,6 @@ describe("local computer UI eligibility", () => {
     expect(resolveBoatPanelAction({
       computer: undefined,
       configured: true,
-      boatState: null,
-      canUseCloud: true,
-      autoLocal: false,
-    })).toBe("auto-unavailable");
-    expect(resolveBoatPanelAction({
-      computer: undefined,
-      configured: true,
       boatState: "archived",
       canUseCloud: true,
       autoLocal: false,

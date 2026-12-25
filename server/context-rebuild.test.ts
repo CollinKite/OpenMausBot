@@ -137,7 +137,6 @@ describe("tool history in a rebuilt session", () => {
 
     it("shows a command-titled chip once, the way the chat does", () => {
       // Codex and ACP title the chip with the command itself
-      expect(toolReplayLine({ name: "git status --short", summary: "git status --short", ok: true })).toBe("[ran: git status --short — ok]");
       expect(toolReplayLine({ name: "cat server/config.ts", summary: "cat server/config.ts | head", ok: true })).toBe("[ran: cat server/config.ts — ok]");
     });
 

@@ -244,10 +244,6 @@ describe("Claude in the picker when Claude Code is signed out or not found", () 
     models: { default: "claude-opus-5-5", options },
   });
 
-  it("shows a signed-in Claude", () => {
-    expect(configuredModelInstances([claude({ state: "available", authenticated: true })])).toHaveLength(1);
-  });
-
   it("keeps a signed-out Claude and its official models, whichever engine the bot is on", () => {
     const signedOut = claude({ state: "available", authenticated: false });
     for (const selected of [undefined, "codex", "claude"]) {

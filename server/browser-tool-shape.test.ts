@@ -31,7 +31,6 @@ describe("browser tool shaping", () => {
     expect(slim.tools[1]).toEqual({ name: "agent_browser_close" });
     // the fixture covers the whole set, so a new owned parameter cannot slip past this test
     for (const name of HARNESS_OWNED_BROWSER_PARAMS) expect(snapshotTool.inputSchema.properties).toHaveProperty(name);
-    expect(snapshotTool.inputSchema.properties).toHaveProperty("session");
   });
 
   it("offers agent_browser_read only for the open page, which went through the egress gate, never an address it would fetch itself", () => {

@@ -72,7 +72,6 @@ describe("decisions in ordinary work replies", () => {
     const { check, threads, director } = setup();
     threads.set("Pepper", [user("task"), bot(detailed)]);
     const long = choices.map((label, i) => label + ". " + explanations[i]);
-    expect(long.filter(line => line.length > 120)).toHaveLength(3);
     check("Pepper, any blockers?").complete(results({ ...found, choices: long }));
     expect(director.current()).toMatchObject({ botId: "Pepper", question, choices });
   });
