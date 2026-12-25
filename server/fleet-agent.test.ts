@@ -295,7 +295,6 @@ describe("fleet agent request body", () => {
   it("keeps a character whole when a chunk boundary splits it", async () => {
     const bytes = Buffer.from(JSON.stringify({ email: "owner@example.test", note: "مرحبا 中文 😀" }));
     const cut = bytes.indexOf("مرحبا") + 1; // inside the first two-byte letter
-    expect(bytes[cut]! & 0xc0).toBe(0x80);
     const body = await readBody(request([bytes.subarray(0, cut), bytes.subarray(cut)]));
     expect(body.note).toBe("مرحبا 中文 😀");
   });

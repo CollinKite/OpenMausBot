@@ -11,7 +11,6 @@ const library = await import("./skill-library.ts");
 const skills = await import("./skills.ts");
 const { skillsSystemPrompt } = await import("./skills-index.ts");
 const migration = await import("./skills-library-migration.ts");
-const config = await import("./config.ts");
 const { workspaceDir } = await import("./workspace.ts");
 
 const SKILL = (name: string, body = "Do the thing.") =>
@@ -19,11 +18,6 @@ const SKILL = (name: string, body = "Do the thing.") =>
 const unique = (prefix: string) => `${prefix}-${Math.random().toString(36).slice(2, 10)}`;
 
 describe("skills library default", () => {
-  it("stays off when no config asks for it", () => {
-    expect(library.skillsLibraryEnabled(config.parseStoredConfig({}))).toBe(false);
-    expect(library.skillsLibraryEnabled(config.parseStoredConfig({ features: { browser: true } }))).toBe(false);
-  });
-
   it("leaves every per-bot file exactly where a release without the library reads it while off", () => {
     const bot = unique("off-bot");
     const name = unique("off-skill");

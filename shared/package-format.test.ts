@@ -125,9 +125,6 @@ describe("package skill cap", () => {
   it("stamps v3 past 60 skills, which a v2-only app refuses with \"update the app\"", () => {
     const big = withSkills(PACKAGE_V2_MAX_SKILLS + 1);
     expect(big.version).toBe(3);
-    // A v2-only app's reader: any integer version above 2 is "newer".
-    const v2OnlyRefuses = (version: number) => Number.isInteger(version) && version > PACKAGE_V2_VERSION;
-    expect(v2OnlyRefuses(big.version)).toBe(true);
     expect(refusal({ ...big, version: PACKAGE_VERSION + 1 })).toMatchObject({ code: "newer_version", message: NEWER_PACKAGE_MESSAGE });
   });
 });

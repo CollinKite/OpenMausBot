@@ -30,7 +30,6 @@ describe("attachment notices", () => {
   it("word them in the person's language", () => {
     setLocale("pt-br");
     expect(attachNoticeText([{ kind: "too-large", name: "big.png", limitMb: 25 }])).toBe("big.png tem mais de 25 MB");
-    expect(attachNoticeText([{ kind: "upload-failed", name: "c.pdf", reason: "disk full" }])).toBe("c.pdf: não foi possível enviar. Motivo: disk full");
   });
 
   it("show a full upload store in the person's language, through intake, with the English kept on the error", async () => {

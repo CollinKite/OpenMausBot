@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
+import { LOCAL_ONLY } from "../shared/local-only.ts";
 import { launchVerificationServer, runControlOmb, type VerificationServer } from "../scripts/control-omb.ts";
 
 type Answer = "ack" | "reset" | "hang";
@@ -131,11 +132,17 @@ describe("post-turn hook through real turns", () => {
       expect(JSON.stringify(await control(["wait", "--bot", botId, "--timeout", "30"]))).toContain("settled");
       await expect.poll(() => usageRows().length, { timeout: 10_000 }).toBe(turn + 1);
     }
-    await expect.poll(() => hookLines().length, { timeout: 10_000 }).toBe(2);
+    // Local-only fork: Off the grid is always on, so the real server posts nothing and the usage rows are all the same.
+    if (!LOCAL_ONLY) await expect.poll(() => hookLines().length, { timeout: 10_000 }).toBe(2);
 
     const rows = usageRows();
     await session.close();
     expect(rows.map((row) => row.usageStatus)).toEqual(["complete", "complete", "complete"]);
+    if (LOCAL_ONLY) {
+      expect(receiver.received).toEqual([]);
+      expect(hookLines()).toEqual([]);
+      return;
+    }
     expect(receiver.received.map(({ method, contentType, body }) => [method, contentType, body.turnId]))
       .toEqual(rows.map((row) => ["POST", "application/json", row.turnId]));
     for (const { body } of receiver.received) {
@@ -201,6 +208,14 @@ describe.skipIf(process.platform === "win32")("post-turn hook at shutdown", () =
 
     await control(["send", "--bot", botId, "--text", "hello"]);
     expect(JSON.stringify(await control(["wait", "--bot", botId, "--timeout", "30"]))).toContain("settled");
+    if (LOCAL_ONLY) {
+      const file = join(session.info.dataDir, "usage", `${new Date().toISOString().slice(0, 7)}.jsonl`);
+      await expect.poll(() => existsSync(file), { timeout: 10_000 }).toBe(true);
+      await session.close();
+      expect(receiver.received).toEqual([]);
+      expect(hookLines()).toEqual([]);
+      return;
+    }
     await expect.poll(() => receiver.received.length, { timeout: 10_000 }).toBe(1);
 
     // Nothing has answered it yet, so the shutdown has a callback to wait for.

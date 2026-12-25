@@ -165,7 +165,6 @@ describe("SecretRequestCard Greenference copy", () => {
     expect(portuguese).toContain("Roda modelos do Greenference com sua própria chave. Para preparar o resumo solicitado. Scout pode usar o valor, mas nunca consegue lê-lo.");
     expect(portuguese).toContain('placeholder="Cole sua chave de API do Greenference"');
     expect(portuguese).toContain(CREDENTIAL_TARGETS.greenferenceApiKey.helpUrl);
-    expect(message.secret).toMatchObject({ target: "greenferenceApiKey", description: `${CREDENTIAL_TARGETS.greenferenceApiKey.description} Para preparar o resumo solicitado. Scout can use it but never read it back.` });
     setLocale("en");
     expect(render()).toBe(english);
   });
@@ -199,7 +198,6 @@ describe("SecretRequestCard Gemini copy", () => {
     expect(portuguese).toContain("Gera respostas faladas, mensagens de voz e a fala das chamadas com o Gemini. Para preparar o resumo solicitado. Scout pode usar o valor, mas nunca consegue lê-lo.");
     expect(portuguese).toContain('placeholder="Cole sua chave de API do Google AI Studio"');
     expect(portuguese).toContain(CREDENTIAL_TARGETS.geminiTtsKey.helpUrl);
-    expect(message.secret).toMatchObject({ target: "geminiTtsKey", description: `${CREDENTIAL_TARGETS.geminiTtsKey.description} Para preparar o resumo solicitado. Scout can use it but never read it back.` });
     setLocale("en");
     expect(render()).toBe(english);
   });

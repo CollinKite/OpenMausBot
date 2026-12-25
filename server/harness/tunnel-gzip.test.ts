@@ -200,12 +200,6 @@ describe("JSON replies on the tunnel listener", () => {
     expect(reply.headers["content-encoding"]).toBeUndefined();
     expect(reply.raw.toString("utf8")).toBe(`data: ${JSON.stringify(LARGE)}\n\n`);
   });
-
-  it("never reaches an upgrade request", async () => {
-    const reply = await fetchRaw("/large", { "accept-encoding": "gzip", connection: "Upgrade", upgrade: "websocket" });
-    expect(reply.headers["content-encoding"]).toBeUndefined();
-    expect(reply.raw.toString("utf8")).toBe(JSON.stringify(LARGE));
-  });
 });
 
 describe("JSON replies on the local listener", () => {

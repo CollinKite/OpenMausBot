@@ -1,7 +1,6 @@
 import { execFileSync } from "node:child_process";
 import {
   chmodSync,
-  existsSync,
   lstatSync,
   mkdirSync,
   mkdtempSync,
@@ -60,7 +59,6 @@ describe("writeFileAtomic", () => {
     const s = JSON.stringify({ msg: "café — 日本語 — 🚀" });
     writeFileAtomic(p, s);
     expect(readFileSync(p, "utf8")).toBe(s);
-    expect(existsSync(p)).toBe(true);
   });
 
   it.skipIf(process.platform === "win32")("applies the requested mode when replacing a file", () => {

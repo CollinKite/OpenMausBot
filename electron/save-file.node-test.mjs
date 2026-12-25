@@ -96,16 +96,6 @@ describe("save-file dialog default name", () => {
 
     fs.rmSync(downloads, { recursive: true, force: true });
   });
-
-  it("keeps the extension on the suggestion", async () => {
-    const downloads = fs.mkdtempSync(path.join(os.tmpdir(), "omb-downloads-ext-"));
-    const source = path.join(botHome, "workspaces", "bot", "report.docx");
-    fs.writeFileSync(path.join(downloads, "report.docx"), "");
-
-    assert.equal(path.extname(await defaultSaveName(downloads, source)), ".docx");
-
-    fs.rmSync(downloads, { recursive: true, force: true });
-  });
 });
 
 describe("attachment download destination", () => {

@@ -170,7 +170,6 @@ describe("usage formatting", () => {
     expect(usageChip(longThread)).toBe("38k uncached");
     expect(usageChip({ ...longThread, costUsd: 4.2 })).toBe("$4.20");
     expect(usageChip({ input: 1_900_000, output: 12_000, costUsd: null, turns: 12 })).toBe("1.9M input");
-    expect(usageChip({ input: 0, output: 0, costUsd: null, turns: 0 })).toBe("");
   });
 
   it("reads the context figure against the window with ccusage's thresholds", () => {

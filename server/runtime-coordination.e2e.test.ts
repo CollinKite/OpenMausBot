@@ -260,7 +260,7 @@ it("S2b resumes the Chief once with a parked question, keeps one question chip a
   f.script(f.clive.id, { key: "C1", match: ["S2B-CHECK"], reply: "C1: checked.", steps: [
     { tool: "list_threads", arguments: {} },
     { tool: "close_thread", arguments: { thread_id: work } },
-  ] });
+  ] }, { key: "C-SETTLED", match: ["downstream room requests have settled", "S2B-JOB"], reply: "C-SETTLED: the tagging is closed." });
   await f.say(f.clive.id, check, "S2B-CHECK: how is Mira's tagging going?");
   await expect.poll(() => f.turn("C1")?.evidence?.length ?? 0, { timeout: 30_000 }).toBeGreaterThanOrEqual(4);
   const [listedResult, closeResult] = f.turn("C1").evidence.slice(-2).map((entry: any) => entry.response.result);
@@ -270,6 +270,8 @@ it("S2b resumes the Chief once with a parked question, keeps one question chip a
   expect(listed).toMatch(new RegExp(`\\(on @Mira, waiting on the person\\) \\[thread id: ${work}\\]`));
   expect(closed).not.toContain("waiting on the person's answer");
   await expect.poll(() => f.children()[0]?.status, { timeout: 15_000 }).toBe("cancelled");
+  // Closing the parked thread settles the assignment, which resumes the Chief once more.
+  await expect.poll(() => f.turn("C-SETTLED"), { timeout: 30_000 }).toBeDefined();
 }), hostTimeout(90_000));
 
 it("S2c keeps a line that carries a page from the browser for the bot, not as the answer to the parked teammate's question", () => scenario(async (f) => {

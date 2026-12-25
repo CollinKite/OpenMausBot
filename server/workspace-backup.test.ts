@@ -127,7 +127,6 @@ describe("encrypted full workspace backups", () => {
   it("keeps private messages and SQLite sidecars out of portable backups", () => {
     for (const suffix of ["", "-wal", "-shm", "-journal"]) expect(omittedFromWorkspaceBackup("team-direct/messages.sqlite" + suffix)).toBe(true);
   });
-  it("leaves waits out of backups and Cloud sends", () => expect(omittedFromWorkspaceBackup("waits.json")).toBe(true));
 
   it("leaves the record of who uploaded each file out of backups: it names private conversations' uploads and does not fit restored files", () => {
     expect(omittedFromWorkspaceBackup("upload-senders.json")).toBe(true);

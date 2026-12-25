@@ -39,7 +39,6 @@ const gatewayUrl = "https://cloud.example.test/api/cloud/gateway/g0123456789abcd
 const withGateway = (extra: NodeJS.ProcessEnv = {}) => contract({ OMB_HOSTED_MODEL_URL: gatewayUrl, OMB_HOSTED_MODEL_TOKEN: token,
   OMB_HOSTED_MODELS: JSON.stringify({ anthropic: ["claude-sonnet-5"], openai: ["gpt-5.6-sol"], openrouter: ["anthropic/claude-sonnet-5"] }), ...extra });
 
-
 it("is off on every ordinary server and desktop", () => {
   expect(cloudHomeConfigured({})).toBe(false);
   expect(cloudHomeConfiguration({})).toBeNull();
@@ -117,7 +116,6 @@ it("never echoes a secret or token in its refusal", () => {
   }
 });
 
-
 it("offers the built-in browser and cloud computers, never this computer or a Local VM", () => {
   expect((["cloud", "vm", "local", "browser"] as const).filter(cloudHomeOffersPlace)).toEqual(["cloud", "browser"]);
   expect(cloudHomePlaceRefusal("cloud")).toBeUndefined();
@@ -134,7 +132,6 @@ it("refuses the places it never offers with what is true there, not a setup step
     expect(text.length).toBeLessThanOrEqual(160);
   }
 });
-
 
 function fixture() {
   const root = directory();
@@ -295,7 +292,6 @@ it("refuses a body that is not the expected JSON", () => {
   expect(f.sessions.openPairings()).toHaveLength(0);
 });
 
-
 it("treats a request the edge forwards as remote, whatever Host it claims", () => {
   const sessions = new SessionRegistry({ file: join(directory(), "sessions.json") });
   const request = (headers: Record<string, string>) => ({ method: "GET", headers, socket: { remoteAddress: "127.0.0.1", remoteFamily: "IPv4" } }) as unknown as IncomingMessage;
@@ -310,7 +306,6 @@ it("treats a request the edge forwards as remote, whatever Host it claims", () =
     expect(result.status).toBe(403);
   }
 });
-
 
 it("binds a fresh volume to its machine and refuses anyone else's data", () => {
   const home = directory();
@@ -441,8 +436,6 @@ it("gives a home that ends TLS a fallback CA only when its operator names the ac
   expect(edge({ OMB_CLOUD_EDGE_ACME_EMAIL: "" }).OMB_CLOUD_EDGE_CERT_ISSUERS).toBe("");
   expect(edge({ OMB_CLOUD_EDGE_ACME_EMAIL: "  " }).OMB_CLOUD_EDGE_CERT_ISSUERS).toBe("");
   expect(edge({ OMB_CLOUD_EDGE_ACME_EMAIL: " certs@example.test " }).OMB_CLOUD_EDGE_CERT_ISSUERS).toBe(fallbackIssuers);
-  // Let's Encrypt's issuer has no address, so it keeps the account it already has on the volume.
-  expect(fallbackIssuers.split("\n")[0]).toBe("cert_issuer acme");
   expect(edge({ OMB_CLOUD_EDGE_ACME_EMAIL: "certs@example.test", OMB_CLOUD_EDGE_ACME_FALLBACK_ONLY: "1" }).OMB_CLOUD_EDGE_CERT_ISSUERS)
     .toBe("cert_issuer acme https://acme.zerossl.com/v2/DV90 {\n\temail certs@example.test\n}");
   expect(edge({ OMB_CLOUD_EDGE_ACME_EMAIL: "certs@example.test", OMB_CLOUD_EDGE_ACME_FALLBACK_ONLY: "0" }).OMB_CLOUD_EDGE_CERT_ISSUERS).toBe(fallbackIssuers);

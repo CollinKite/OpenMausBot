@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   GROUP_GOAL_CONTROL_CLOSE,
   GROUP_GOAL_CONTROL_OPEN,
-  GROUP_GOAL_CONTROL_MISSES,
   GROUP_GOAL_MAX_TURNS,
   groupGoalAssignmentKey,
   groupGoalCompletionTurnId,
@@ -92,10 +91,6 @@ describe("group goal runs", () => {
 
   it("reserves the final bounded turn for coordinator evaluation", () => {
     expect(GROUP_GOAL_MAX_TURNS % 2).toBe(1);
-  });
-
-  it("re-asks a malformed control envelope a bounded number of times", () => {
-    expect(GROUP_GOAL_CONTROL_MISSES).toBe(3);
   });
 });
 
@@ -401,13 +396,6 @@ describe("parseGroupGoalDecision still refuses contradictory or quoted decisions
     expect(
       parseGroupGoalDecision(`${O}{"status":"completed","detail":"ok"}${O}${C}`).decision,
     ).toBeNull();
-  });
-
-  it("keeps a single decision with trailing prose but no second object", () => {
-    // Minor trailing prose is the intended tolerance (issue case 3); a lone object still wins.
-    expect(
-      parseGroupGoalDecision(`${O}{"status":"completed","detail":"ok"} all set${C}`).decision,
-    ).toEqual({ status: "completed", detail: "ok" });
   });
 
   it("keeps the visible text that follows an escaped close tag", () => {

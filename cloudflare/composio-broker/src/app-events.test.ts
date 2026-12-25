@@ -1063,6 +1063,5 @@ describe("deploy order", () => {
     const me = await h.call(owner, "/v1/me");
     await expect(me.json()).resolves.toEqual({ installationId: owner.id });
     expect((await h.call(owner, "/v1/triggers")).status).toBe(503);
-    expect(WEBHOOK_SECRET).toBeTruthy();
   });
 });

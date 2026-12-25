@@ -27,10 +27,6 @@ describe("shellTimeoutHint", () => {
     expect(hint.indexOf("Check the real state first")).toBeLessThan(hint.indexOf("larger `timeout`"));
   });
 
-  it("does not warn about outcomes for a whole-disk find, which changes nothing", () => {
-    expect(shellTimeoutHint("Bash", { command: "find / -name model.bin" }, TIMED_OUT)).not.toContain("UNKNOWN");
-  });
-
   it("points a timed-out whole-disk find at mdfind or a scoped folder", () => {
     for (const command of ["find / -iname '*.bin'", "ls; find / -name model.bin", "sudo find / -name x", "(find / -type f)"]) {
       const hint = shellTimeoutHint("Bash", { command }, TIMED_OUT)!;

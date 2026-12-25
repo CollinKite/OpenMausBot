@@ -174,10 +174,12 @@ describe("prepareBackupStage", () => {
 
 describe("the command a Cloud server's backup runs", () => {
   const entry = fileURLToPath(new URL("./cloud-backup-db-snapshot.ts", import.meta.url));
+  // The command reads the real disk, and skips every copy on one with less than the reserve free: give it `roomy`.
+  const roomyDisk = `data:text/javascript,import fs from "node:fs"; import { syncBuiltinESMExports } from "node:module"; fs.statfsSync = () => ({ bsize: ${GB}, bavail: ${roomy().free / GB}, blocks: ${roomy().total / GB} }); syncBuiltinESMExports();`;
   it("stages the data folder OMB_DATA_DIR names and prints what it staged; with none named, exits 2", () => {
     const data = directory();
     database(join(data, "messages.db"), 7);
-    const ran = spawnSync(process.execPath, [entry], { encoding: "utf8", env: { ...process.env, OMB_DATA_DIR: data } });
+    const ran = spawnSync(process.execPath, ["--import", roomyDisk, entry], { encoding: "utf8", env: { ...process.env, OMB_DATA_DIR: data } });
     expect(ran.status, ran.stderr).toBe(0);
     expect(ran.stdout.trim()).toBe("messages.db");
     expect(restored(join(data, BACKUP_STAGE, "messages.db"))).toMatchObject({ check: "ok", count: 7 });

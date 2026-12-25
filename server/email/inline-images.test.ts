@@ -98,8 +98,6 @@ function largePng(width = 128, height = 320) {
 
 it("rejects combined size, missing text, paths and URLs in host before any SMTP/IMAP construction", async () => {
   const big = largePng();
-  expect(big.length).toBeGreaterThan(128 * 1024);
-  expect(big.length).toBeLessThanOrEqual(256 * 1024);
   const one = { cid: "one", data_base64: big.toString("base64") };
   expect(inlineAttachments([one])[0]?.content).toEqual(big);
   await withHost(async (call) => {

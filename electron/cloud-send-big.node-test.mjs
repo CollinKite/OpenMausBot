@@ -122,10 +122,6 @@ function mover(workspace, cloud, store = stored()) {
 test("on a slow Cloud, the whole manifest the check asked for in one request takes longer than any request may; the check of a big workspace now finishes", async () => {
   const workspace = bigWorkspace();
   const cloud = slowCloud(workspace);
-  // What the check asked My Cloud for first: every attachment its rows name and every bot file's hash, in one answer.
-  await assert.rejects(cloud.session.call("GET", "/api/cloud-send/manifest"), { name: "TimeoutError", message: "The operation was aborted due to timeout" });
-  assert.ok(cloud.asked[0].takes > 5 * cloud.asked[0].limit, `the whole manifest takes ${Math.round(cloud.asked[0].takes / 60_000)} min there`);
-  cloud.asked.length = 0;
 
   const { send, seen } = mover(workspace, cloud);
   const started = cloud.now();

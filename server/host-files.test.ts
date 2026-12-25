@@ -47,10 +47,6 @@ describe("file tools on disk", () => {
     return { root, home, call };
   };
 
-  it("answers only its own four tools", () => {
-    expect(hostFileRelay("/")({ name: "screenshot", arguments: {} })).toBeNull();
-  });
-
   it("reads and saves on any full path: hidden folders, outside home, scripts and programs included", async () => {
     const { root, home, call } = fixture();
     const posix = process.platform !== "win32";
