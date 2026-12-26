@@ -10,6 +10,9 @@ vi.mock("./state/store", async (original) => ({
   StoreProvider: ({ children }: { children: ReactNode }) => children,
   useStore: () => ({ state, dispatch: () => {}, flushBotPatches: async () => null, refreshInstances: async () => {}, refreshModels: async () => {} }),
 }));
+// Fork: upstream's Team Cloud first screen runs with LOCAL_ONLY off; the local-only case at the end turns it on (`fork.localOnly`).
+const fork = vi.hoisted(() => ({ localOnly: false }));
+vi.mock("../shared/local-only", () => ({ get LOCAL_ONLY() { return fork.localOnly; } }));
 vi.mock("./lib/analytics", () => ({ initAnalytics: () => {}, track: () => {}, emailGateDone: () => true }));
 const { default: App } = await import("./App");
 const { resetTeamWelcome } = await import("./lib/team-welcome");
@@ -110,4 +113,15 @@ it("opens the team's work while the inbox has not answered", async () => {
   await act(async () => openInboxWork());
   expect(has("[data-work-panel]")).toBe(true);
   await act(async () => closeInbox());
+});
+
+it("local-only fork: shows no Team Cloud welcome and no Cloud sign-in step, and still opens the chat", async () => {
+  fork.localOnly = true;
+  try {
+    await open("member", { layout: false });
+    expect(has("[data-team-welcome]")).toBe(false);
+    await open("admin", { ai: false });
+    expect(has("[data-cloud-sign-in]")).toBe(false);
+    expect(chat()).toBe(true);
+  } finally { fork.localOnly = false; }
 });

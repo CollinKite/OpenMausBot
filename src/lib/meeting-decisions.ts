@@ -29,7 +29,7 @@ export function meetingDecisionsView(config: ConfigStatus | null, cloudPlan: Pla
   const meetings = config?.decider?.meetings;
   if (!meetings || config.team || config.hostedWorkspace) return null;
   // The page of a Cloud isn't told that Cloud's plan, so it names the plans that include this.
-  if (meetings.by === "plan" && config.cloudHome) return { ready: true, line: "decider.meetings.byCloud", addKey: true };
+  if (!LOCAL_ONLY && meetings.by === "plan" && config.cloudHome) return { ready: true, line: "decider.meetings.byCloud", addKey: true };
   if (meetings.by === "plan") return { ready: true, line: "decider.meetings.byPlan" };
   if (meetings.by === "key") return config.decider?.enabled ? { ready: true, line: "decider.meetings.byKey" } : { line: "decider.meetings.masterOff" };
 

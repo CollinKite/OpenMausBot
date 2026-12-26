@@ -44,8 +44,15 @@ describe("meeting decisions in the local-only fork", () => {
     expect(meetingDecisionsView(config({ by: "key", enabled: false }), plan({ kind: "signed-out" }))).toEqual({ line: "decider.meetings.masterOff" });
   });
 
-  it("shows nothing on a Cloud or hosted workspace, as upstream does", () => {
-    expect(meetingDecisionsView({ ...nothing, cloudHome: true } as ConfigStatus, null)).toBeNull();
+  it("shows nothing on a Team Cloud or hosted workspace, as upstream does", () => {
+    expect(meetingDecisionsView({ ...nothing, team: { id: "t", name: "T", role: "owner" } } as ConfigStatus, null)).toBeNull();
     expect(meetingDecisionsView({ ...nothing, hostedWorkspace: true } as ConfigStatus, null)).toBeNull();
+  });
+
+  it("on a personal Cloud page offers only the own key, never the Pro and Max plan line", () => {
+    expect(meetingDecisionsView({ ...nothing, cloudHome: true } as ConfigStatus, plan({ kind: "free" }) as never)).toEqual({ line: "decider.meetings.own", addKey: true });
+    const byPlan = meetingDecisionsView({ ...config({ by: "plan", enabled: false }), cloudHome: true } as ConfigStatus, null);
+    expect(byPlan?.line).not.toBe("decider.meetings.byCloud");
+    expect(byPlan).not.toHaveProperty("plans");
   });
 });

@@ -6,6 +6,9 @@ import { setLocale } from "@/lib/i18n";
 import { readAdvancedMode, setAdvancedMode } from "@/lib/interface-mode";
 import type { AppSettingsSection, AppState } from "@/state/store";
 
+// Fork: upstream's team layout runs with LOCAL_ONLY off; the local-only cases at the end turn it on (`fork.localOnly`).
+const fork = vi.hoisted(() => ({ localOnly: false }));
+vi.mock("../../../shared/local-only", () => ({ get LOCAL_ONLY() { return fork.localOnly; } }));
 const as = vi.hoisted(() => ({ role: "member" as "admin" | "member" }));
 vi.mock("@/lib/shared-session", () => ({
   readSharedSessionState: async () => ({ kind: "session", id: "s", label: "Chrome", scopes: as.role === "admin" ? ["admin", "client"] : ["client"], expiresAt: 0, email: "bob@acme.test", team: { id: "acme", name: "Acme", role: as.role } }),
@@ -107,5 +110,18 @@ describe("Settings in the simple team layout", () => {
   it("lands on the row a link asks for", async () => {
     await draw("member", "account", "about-you");
     await vi.waitFor(() => expect($("[data-settings-block=about-you]")?.hasAttribute("data-settings-highlight")).toBe(true));
+  });
+});
+
+describe("Settings in the simple team layout, local-only fork", () => {
+  beforeEach(() => { fork.localOnly = true; });
+  afterEach(() => { fork.localOnly = false; });
+
+  it("lists no Privacy page for a member or an admin", async () => {
+    await draw("member");
+    expect(pages()).toEqual(["app", "account", "appearance", "devices", "vault"]);
+    await draw("admin");
+    await vi.waitFor(() => expect($("[data-settings-group=place]")?.getAttribute("aria-label")).toBe("Acme"));
+    expect(pages()).toEqual(["app", "account", "appearance", "devices", "ai", "vault", "transfer", "features"]);
   });
 });
