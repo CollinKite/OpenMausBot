@@ -45,6 +45,11 @@ exits non-zero if installing it would lose permissions; run the check on its own
 an official upstream build, needs the permissions re-added once. Without a certificate, `node scripts/build-mac-local.mjs
 --adhoc` still builds, but macOS treats every build as a new app and the permissions must be re-added after each install.
 
+## Running the tests
+
+`vitest` runs test files side by side here, on 60% of the cores; upstream's default is one file at a time. Set
+`OMB_VITEST_WORKERS=1` for that, or another count.
+
 ## License
 
 Apache License 2.0, the same as upstream (see `LICENSE` and `NOTICE`). Files changed by this fork are listed by
