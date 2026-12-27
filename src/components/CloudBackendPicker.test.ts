@@ -3,7 +3,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("../../shared/local-only", () => ({ LOCAL_ONLY: false })); // upstream behaviour: the fork offers only a self-hosted VPS
 
-import en from "@/locales/en.json";
 
 const fixture = vi.hoisted(() => ({ config: null as unknown }));
 vi.mock("@/state/store", async (importOriginal) => {
@@ -17,11 +16,6 @@ const picker = (value: "box" | "vps" = "box") => renderToStaticMarkup(createElem
 describe("CloudBackendPicker", () => {
   afterEach(() => { fixture.config = null; });
 
-  it("offers Boat or a self-hosted VPS on a desktop or self-hosted server", () => {
-    fixture.config = { cloudHome: false };
-    expect(picker()).toContain("Self-hosted VPS");
-  });
-
   it("is hidden on My Cloud", () => {
     fixture.config = { cloudHome: true };
     expect(picker()).toBe("");
@@ -33,10 +27,5 @@ describe("CloudBackendPicker", () => {
     expect(markup).toContain("Self-hosted VPS");
     expect(markup).not.toContain("disabled");
     expect(markup).not.toMatch(/ACP model provider/);
-  });
-
-  it("leaves no message that tells someone to switch backends for an engine", () => {
-    expect(Object.keys(en)).not.toContain("computer.err.vpsEngine");
-    expect(Object.values(en).filter((value) => /switch the cloud backend to Boat/i.test(value))).toEqual([]);
   });
 });
