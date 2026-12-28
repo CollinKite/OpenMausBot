@@ -19,7 +19,7 @@ it("ships with the local-only flag on", () => {
   expect(LOCAL_ONLY).toBe(true);
 });
 
-it("draws no Plan & billing button and never asks for the plan, even with a paid cloud account", async () => {
+it.each([false, true])("draws no Plan & billing button and never asks for the plan, even with a paid cloud account (this computer: %s)", async (thisComputer) => {
   setLocale("en");
   vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: "no" }), { status: 401, headers: { "content-type": "application/json" } })));
   let tell: (unread: boolean | null) => void = () => {};
@@ -35,7 +35,7 @@ it("draws no Plan & billing button and never asks for the plan, even with a paid
   } });
   const host = document.createElement("div"); document.body.append(host);
   const root = createRoot(host);
-  await act(async () => { root.render(createElement(RailFoot, { onMenu: vi.fn() })); });
+  await act(async () => { root.render(createElement(RailFoot, { onMenu: vi.fn(), thisComputer })); });
   await act(async () => { tell(false); });
   expect(host.querySelector('[data-sidebar-shortcut="plan"]')).toBeNull();
   expect(host.querySelector('[data-sidebar-shortcut="announcements"]')).not.toBeNull();
