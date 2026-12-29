@@ -116,10 +116,11 @@ describe("server/index.ts wiring: Continue by itself waits for the Fallback mode
   // fallback model already answered is never run again when the limit resets.
   const source = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
   it("calls continueAfterLimit.turnStopped for a settled turn only from the chain's declined branch", () => {
-    const settled = source.match(/const continueLater = [^\n]*\n/)?.[0] ?? "";
-    expect(settled).toContain("continueAfterLimit.turnStopped(bot.id, event.threadId, facts)");
-    expect(source).toContain("void fallbackChain.turnFailed(bot.id, event, internal, Promise.all([settledAll, switched])).then((took) => { if (!took) { fallbackChain.turnEnded(bot.id, event.threadId); continueLater(); } });");
-    expect(source.match(/continueAfterLimit\.turnStopped\(bot\.id, event\.threadId/g), "no direct call besides continueLater").toHaveLength(1);
-    expect(source.match(/continueLater\(\)/g)).toHaveLength(1);
+    const declined = "void fallbackChain.turnFailed(bot.id, event, internal, Promise.all([settledAll, switched])).then((took) => { if (!took) { fallbackChain.turnEnded(bot.id, event.threadId); ";
+    expect(source).toContain(declined);
+    const branch = source.slice(source.indexOf(declined) + declined.length).split("\n")[0];
+    expect(branch).toMatch(/^if \(!coordinator\.assignerOf\(event\.threadId\)\) continueAfterLimit\.turnStopped\(bot\.id, event\.threadId, facts, /);
+    expect(source.match(/continueAfterLimit\.turnStopped\(bot\.id, event\.threadId/g), "no direct call outside the declined branch").toHaveLength(1);
+    expect(source).not.toContain("continueLater");
   });
 });
