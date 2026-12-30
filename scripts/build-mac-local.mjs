@@ -15,6 +15,7 @@ import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
+import { prepareSwiftPackage } from "./fork/swift-artifacts.mjs";
 import { DEFAULT_INSTALLED_APP, exitCodeFor, formatReport, gate } from "./mac-signing-gate.mjs";
 
 const execFileAsync = promisify(execFile);
@@ -97,6 +98,7 @@ async function main() {
   }
 
   if (!options.skipPrepare) {
+    await prepareSwiftPackage(join(root, "native", "pointer"));
     for (const script of PREPARE_SCRIPTS) await step("pnpm", [script]);
   }
   await step("pnpm", electronBuilderArgs({ identityHash: identity?.hash ?? null }), { CSC_IDENTITY_AUTO_DISCOVERY: "false" });
