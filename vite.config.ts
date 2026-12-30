@@ -1,3 +1,4 @@
+import "./scripts/testing/local-workers.ts";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { Connect, Plugin } from "vite";
